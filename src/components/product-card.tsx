@@ -35,6 +35,9 @@ export function ProductCard({ p }: { p: ProductListItem }) {
             alt={mainImg.alt_text ?? p.product_name}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw"
+            // Vercel の画像最適化枠を使い切ると 402 で表示できなくなるため、
+            // 商品画像は Supabase Storage から直接配信する
+            unoptimized
             className="object-contain p-3 transition-transform duration-300 group-hover:scale-105"
           />
         ) : (

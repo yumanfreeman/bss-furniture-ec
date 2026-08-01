@@ -79,6 +79,8 @@ export default function CartPage() {
                       alt={item.productName}
                       fill
                       sizes="80px"
+                      // 商品画像は Storage から直接配信する（Vercel の最適化枠を使わない）
+                      unoptimized
                       className="object-contain p-1"
                     />
                   ) : (

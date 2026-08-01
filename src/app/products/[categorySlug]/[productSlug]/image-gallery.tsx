@@ -140,6 +140,8 @@ export function ImageGallery({ images, productName }: Props) {
                       alt={img.alt_text ?? ""}
                       fill
                       sizes="76px"
+                      // 商品画像は Storage から直接配信する（Vercel の最適化枠を使わない）
+                      unoptimized
                       className="object-contain p-1.5"
                     />
                   </button>
@@ -164,6 +166,8 @@ export function ImageGallery({ images, productName }: Props) {
                   alt={selected.alt_text ?? productName}
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
+                  // 商品画像は Storage から直接配信する（Vercel の最適化枠を使わない）
+                  unoptimized
                   className="relative object-contain p-8 transition-transform duration-500 group-hover:scale-[1.02] sm:p-10"
                   priority
                 />
@@ -241,6 +245,8 @@ export function ImageGallery({ images, productName }: Props) {
               alt={selected.alt_text ?? productName}
               width={1200}
               height={1200}
+              // 商品画像は Storage から直接配信する（Vercel の最適化枠を使わない）
+              unoptimized
               className="max-h-[85vh] max-w-[85vw] object-contain"
               style={{ width: "auto", height: "auto" }}
               priority
@@ -272,6 +278,8 @@ export function ImageGallery({ images, productName }: Props) {
                       alt={img.alt_text ?? ""}
                       fill
                       sizes="48px"
+                      // 商品画像は Storage から直接配信する（Vercel の最適化枠を使わない）
+                      unoptimized
                       className="object-contain p-1"
                     />
                   </button>

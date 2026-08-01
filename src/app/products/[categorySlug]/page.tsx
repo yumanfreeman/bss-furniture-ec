@@ -163,6 +163,8 @@ export default async function CategoryPage({
                           alt={p.product_name}
                           fill
                           sizes="(max-width: 640px) 50vw, 25vw"
+                          // 商品画像は Storage から直接配信する（Vercel の最適化枠を使わない）
+                          unoptimized
                           className="object-contain transition-transform duration-300 group-hover:scale-105"
                         />
                       ) : (
