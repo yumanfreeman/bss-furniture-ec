@@ -122,7 +122,7 @@ const CATEGORY_CARDS: {
     ja: "商品一覧",
     desc: "セット椅子・シャンプー台・ミラーなど、サロン家具を一覧から。",
     href: "/products",
-    image: "/images/hero.jpg",
+    image: "/images/cards/products.jpg",
     tint: "from-amber-950/45",
   },
   {
@@ -131,7 +131,7 @@ const CATEGORY_CARDS: {
     ja: "施工事例",
     desc: "実際に手がけたサロンの空間づくりをご覧いただけます。",
     href: "/works",
-    image: "/images/hero.jpg",
+    image: "/images/cards/works.jpg",
     tint: "from-neutral-700/35",
   },
   {
@@ -140,7 +140,7 @@ const CATEGORY_CARDS: {
     ja: "内装デザイン",
     desc: "レイアウトから素材選定まで、空間全体をご提案します。",
     href: "/interior",
-    image: "/images/hero.jpg",
+    image: "/images/cards/interior.jpg",
     tint: "from-stone-700/40",
   },
   {
@@ -149,7 +149,7 @@ const CATEGORY_CARDS: {
     ja: "開業サポート",
     desc: "物件探しから什器の選定まで、開業を一貫して支えます。",
     href: "/opening-support",
-    image: "/images/hero.jpg",
+    image: "/images/cards/opening-support.jpg",
     tint: "from-amber-900/40",
   },
   {
@@ -158,7 +158,7 @@ const CATEGORY_CARDS: {
     ja: "コンサルティング",
     desc: "集客・採用・運営まで、サロン経営のご相談に応じます。",
     href: "/contact",
-    image: "/images/hero.jpg",
+    image: "/images/cards/consulting.jpg",
     tint: "from-zinc-700/35",
   },
 ];
