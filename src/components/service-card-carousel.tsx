@@ -121,6 +121,8 @@ export function ServiceCardCarousel({ cards }: { cards: ServiceCard[] }) {
                   alt=""
                   fill
                   sizes="(min-width: 1024px) 20vw, (min-width: 640px) 46vw, 78vw"
+                  // Vercel の画像最適化枠を使い切ると 402 で表示できなくなるため直接配信する
+                  unoptimized
                   className="object-cover brightness-[0.62] transition-[transform,filter] duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform group-hover:scale-[1.05] group-hover:brightness-[0.78] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   priority={i < 2}
                 />
