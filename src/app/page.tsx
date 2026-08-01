@@ -5,6 +5,7 @@ import { Globe2, Sparkles, LayoutGrid, Building2, type LucideIcon } from "lucide
 import { createClient } from "@/lib/supabase/server";
 import { sortCategories } from "@/lib/category-order";
 import { ProductCard } from "@/components/product-card";
+import { ServiceCardCarousel } from "@/components/service-card-carousel";
 import type { Category, ProductListItem } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -103,53 +104,62 @@ const WORKS_CARDS: {
   },
 ];
 
+// Hero 直下の横スクロールカード。
+// 商品だけでなく施工・内装・開業支援・コンサルへも誘導するための 5 枚。
 const CATEGORY_CARDS: {
   key: string;
   en: string;
   ja: string;
+  desc: string;
   href: string;
-  gradient: string;
-  accent: string;
+  image: string;
+  /** 画像の上に重ねる色味。カードごとの差別化に使う */
+  tint: string;
 }[] = [
   {
-    key: "chair",
-    en: "Chair",
-    ja: "セット椅子",
-    href: "/products/salon-chair",
-    gradient: "from-neutral-700 via-neutral-800 to-neutral-950",
-    accent: "from-amber-950/60",
+    key: "products",
+    en: "Products",
+    ja: "商品一覧",
+    desc: "セット椅子・シャンプー台・ミラーなど、サロン家具を一覧から。",
+    href: "/products",
+    image: "/images/hero.jpg",
+    tint: "from-amber-950/45",
   },
   {
-    key: "mirror",
-    en: "Mirror",
-    ja: "ミラー",
-    href: "/products/mirror",
-    gradient: "from-zinc-700 via-neutral-800 to-neutral-950",
-    accent: "from-neutral-500/20",
-  },
-  {
-    key: "shampoo",
-    en: "Shampoo Unit",
-    ja: "シャンプー台",
-    href: "/products/shampoo-chair",
-    gradient: "from-stone-700 via-neutral-800 to-neutral-950",
-    accent: "from-amber-900/50",
+    key: "works",
+    en: "Works",
+    ja: "施工事例",
+    desc: "実際に手がけたサロンの空間づくりをご覧いただけます。",
+    href: "/works",
+    image: "/images/hero.jpg",
+    tint: "from-neutral-700/35",
   },
   {
     key: "interior",
     en: "Interior",
-    ja: "インテリア提案",
+    ja: "内装デザイン",
+    desc: "レイアウトから素材選定まで、空間全体をご提案します。",
     href: "/interior",
-    gradient: "from-neutral-600 via-neutral-800 to-neutral-950",
-    accent: "from-neutral-700/40",
+    image: "/images/hero.jpg",
+    tint: "from-stone-700/40",
   },
   {
     key: "opening",
-    en: "Opening\nSupport",
+    en: "Opening Support",
     ja: "開業サポート",
+    desc: "物件探しから什器の選定まで、開業を一貫して支えます。",
     href: "/opening-support",
-    gradient: "from-amber-950/80 via-neutral-900 to-neutral-950",
-    accent: "from-amber-900/30",
+    image: "/images/hero.jpg",
+    tint: "from-amber-900/40",
+  },
+  {
+    key: "consulting",
+    en: "Consulting",
+    ja: "コンサルティング",
+    desc: "集客・採用・運営まで、サロン経営のご相談に応じます。",
+    href: "/contact",
+    image: "/images/hero.jpg",
+    tint: "from-zinc-700/35",
   },
 ];
 
@@ -216,14 +226,14 @@ export default async function TopPage() {
     <div>
       {/* ── ヒーローバナー ── */}
       <section className="relative min-h-[85vh] overflow-hidden border-b border-neutral-800">
-        {/* 背景画像 + グラデーションオーバーレイ（左濃・右薄） */}
+        {/* 背景画像 + グラデーションオーバーレイ（左濃・右薄／視認性を保ちつつ少し弱めた） */}
         <div
           aria-hidden="true"
           style={{
             position: "absolute",
             inset: 0,
             backgroundImage:
-              "linear-gradient(to right, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.65) 50%, rgba(0,0,0,0.25) 100%), url('/images/hero.jpg')",
+              "linear-gradient(to right, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.52) 50%, rgba(0,0,0,0.16) 100%), url('/images/hero.jpg')",
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
@@ -231,8 +241,8 @@ export default async function TopPage() {
         />
 
         {/* コンテンツ */}
-        <div className="relative mx-auto flex min-h-[85vh] max-w-7xl items-center px-6 py-24">
-          <div className="max-w-xl">
+        <div className="relative mx-auto flex min-h-[85vh] max-w-7xl items-center px-6 pt-28 pb-24">
+          <div className="max-w-xl [text-shadow:0_2px_16px_rgba(0,0,0,0.55)]">
             <p className="mb-8 text-[10px] font-medium tracking-[0.6em] text-amber-500 uppercase">
               Beauty Salon Suppliers
             </p>
@@ -244,24 +254,24 @@ export default async function TopPage() {
               </span>
             </h1>
             <div className="my-8 h-px w-16 bg-amber-500/50" />
-            <p className="text-sm leading-loose text-neutral-300">
+            <p className="text-sm leading-loose text-neutral-200">
               家具の提供だけでなく、内装デザイン・レイアウト相談・
               <br className="hidden sm:block" />
               開業支援まで一貫してサポートします。
             </p>
-            <p className="mt-2 text-xs leading-loose text-neutral-500">
+            <p className="mt-2 text-xs leading-loose text-neutral-400">
               セット椅子・シャンプー台・ミラー・ワゴン
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-4">
               <Link
                 href="/products"
-                className="inline-block bg-amber-500 px-10 py-4 text-xs font-medium tracking-[0.3em] text-neutral-950 uppercase transition-colors hover:bg-amber-400"
+                className="inline-block bg-amber-500 px-10 py-4 text-xs font-medium tracking-[0.3em] text-neutral-950 uppercase transition-colors duration-300 hover:bg-amber-500/90"
               >
                 商品を見る
               </Link>
               <Link
                 href="/contact"
-                className="inline-block border border-neutral-600 px-10 py-4 text-xs font-medium tracking-[0.3em] text-neutral-200 uppercase transition-colors hover:border-amber-500/60 hover:text-amber-400"
+                className="inline-block border border-amber-500/40 px-10 py-4 text-xs font-medium tracking-[0.3em] text-neutral-200 uppercase transition-colors duration-300 hover:border-amber-500/70 hover:text-amber-300"
               >
                 無料レイアウト相談
               </Link>
@@ -270,8 +280,12 @@ export default async function TopPage() {
         </div>
       </section>
 
-      {/* ── BSSの強み ── */}
-      <section className="border-b border-neutral-800 bg-neutral-950 py-20">
+      {/* ── サービスカード（横スクロール／Hero 直下） ── */}
+      {/* 旧「カテゴリカード」「カテゴリナビ（チップ）」はこのカードUIが役割を兼ねるため統合・削除 */}
+      <ServiceCardCarousel cards={CATEGORY_CARDS} />
+
+      {/* ── BSSの強み（サービス一覧は Hero 直下のカードが担う） ── */}
+      <section className="border-t border-b border-neutral-800 bg-neutral-950 py-20">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mb-14 text-center">
             <p className="mb-4 text-[10px] font-medium tracking-[0.6em] text-amber-500 uppercase">
@@ -305,83 +319,6 @@ export default async function TopPage() {
                 </div>
               );
             })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── カテゴリカード ── */}
-      <section className="border-b border-neutral-800">
-        <div className="grid grid-cols-2 gap-px bg-neutral-800 sm:grid-cols-3 lg:grid-cols-5">
-          {CATEGORY_CARDS.map((card, i) => (
-            <Link
-              key={card.key}
-              href={card.href}
-              className="group relative flex min-h-56 flex-col overflow-hidden bg-neutral-950 transition-all duration-500 hover:z-10 hover:scale-[1.03] hover:shadow-[0_8px_40px_rgba(0,0,0,0.7)] hover:ring-1 hover:ring-amber-500/50 lg:min-h-80"
-            >
-              {/* グラデーションプレースホルダー背景 */}
-              <div
-                aria-hidden="true"
-                className={`absolute inset-0 bg-gradient-to-br ${card.gradient}`}
-              />
-
-              {/* アクセントオーバーレイ */}
-              <div
-                aria-hidden="true"
-                className={`absolute inset-0 bg-gradient-to-t ${card.accent} to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-90`}
-              />
-
-              {/* 手前の暗転オーバーレイ（テキスト可読性確保） */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"
-              />
-
-              {/* コンテンツ */}
-              <div className="relative flex flex-1 flex-col justify-between p-5 sm:p-6">
-                {/* 左上：大きな番号 */}
-                <span className="font-mono text-4xl font-light leading-none text-white/10 transition-colors duration-300 group-hover:text-white/20 sm:text-5xl">
-                  0{i + 1}
-                </span>
-
-                {/* 左下：タイトル + VIEW → */}
-                <div>
-                  {/* ゴールドライン */}
-                  <div className="mb-3 h-px w-8 bg-amber-600/60 transition-all duration-300 group-hover:w-14 group-hover:bg-amber-400" />
-
-                  {/* 英語タイトル */}
-                  <p className="whitespace-pre-line text-sm font-light leading-snug tracking-[0.18em] text-neutral-100 transition-colors duration-300 group-hover:text-white sm:text-base lg:text-lg">
-                    {card.en}
-                  </p>
-
-                  {/* 日本語タイトル */}
-                  <p className="mt-1 text-[10px] tracking-wider text-neutral-500 transition-colors duration-300 group-hover:text-neutral-300">
-                    {card.ja}
-                  </p>
-
-                  {/* VIEW → スライドアニメーション */}
-                  <span className="mt-4 inline-block text-[10px] tracking-[0.3em] text-amber-500 transition-transform duration-300 group-hover:translate-x-2">
-                    VIEW →
-                  </span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* ── カテゴリナビ（チップ） ── */}
-      <section className="border-b border-neutral-800 py-8">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="flex flex-wrap justify-center gap-2">
-            {categories.map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/products/${cat.slug}`}
-                className="border border-neutral-700 px-5 py-2 text-xs tracking-[0.2em] text-neutral-400 transition-colors hover:border-amber-500/60 hover:text-amber-400"
-              >
-                {cat.name}
-              </Link>
-            ))}
           </div>
         </div>
       </section>

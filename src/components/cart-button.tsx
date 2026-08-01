@@ -25,7 +25,7 @@ export function CartButton() {
       className="relative flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-neutral-400 transition-colors hover:text-amber-400"
     >
       <ShoppingCart size={16} />
-      <span className="hidden sm:inline">カート</span>
+      <span className="hidden sm:inline">見積もりリスト</span>
       {count > 0 && (
         <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 font-mono text-[9px] font-bold leading-none text-neutral-950">
           {count > 99 ? "99+" : count}

@@ -61,7 +61,7 @@ export function ProductCard({ p }: { p: ProductListItem }) {
             formatYen(p.selling_price)
           ) : (
             <span className="text-[10px] font-normal text-neutral-600">
-              価格はお問い合わせください
+              価格：お問い合わせください
             </span>
           )}
         </p>

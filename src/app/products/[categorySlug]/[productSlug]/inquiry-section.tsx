@@ -121,13 +121,13 @@ export function InquirySection({
           <p className="hidden min-w-0 flex-1 truncate font-mono text-[11px] text-neutral-600 sm:block">
             {sku ?? productName}
           </p>
-          {/* カートを見る */}
+          {/* 見積もりリストを見る */}
           <Link
             href="/cart"
             className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-amber-500/60 bg-amber-500/10 px-4 py-2.5 text-xs font-medium text-amber-400 transition-colors hover:bg-amber-500/20 sm:flex-none"
           >
             <ShoppingCart size={13} />
-            カートを見る
+            見積もりリストを見る
           </Link>
           <button
             onClick={() => openModal("inquiry")}

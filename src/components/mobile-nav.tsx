@@ -10,7 +10,7 @@ const MOBILE_NAV_ITEMS = [
   { label: "Interior", href: "/interior" },
   { label: "Opening Support", href: "/opening-support" },
   { label: "Contact", href: "/contact" },
-  { label: "カート", href: "/cart" },
+  { label: "見積もりリスト", href: "/cart" },
 ];
 
 export function MobileNav() {

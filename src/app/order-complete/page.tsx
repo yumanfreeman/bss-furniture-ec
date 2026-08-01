@@ -16,15 +16,15 @@ function OrderCompleteContent() {
       <CheckCircle2 size={52} className="mb-6 text-emerald-500" />
 
       <p className="text-[9px] font-medium tracking-[0.5em] text-amber-500 uppercase">
-        Order Complete
+        Quote Request Received
       </p>
       <h1 className="mt-2 text-2xl font-light tracking-wider text-neutral-200">
-        ご注文ありがとうございます
+        見積依頼を受け付けました
       </h1>
 
       {orderNumber && (
         <div className="mt-6 rounded-xl border border-neutral-800 bg-neutral-900/60 px-8 py-4">
-          <p className="text-xs text-neutral-500">注文番号</p>
+          <p className="text-xs text-neutral-500">受付番号</p>
           <p className="mt-1 font-mono text-xl font-light tracking-widest text-amber-400">
             {orderNumber}
           </p>
@@ -32,9 +32,9 @@ function OrderCompleteContent() {
       )}
 
       <p className="mt-8 max-w-sm text-sm leading-relaxed text-neutral-400">
-        担当者よりご入力いただいたメールアドレスへご連絡いたします。
+        内容を確認のうえ、担当者よりご入力いただいたメールアドレスへご連絡いたします。
         <br />
-        今しばらくお待ちください。
+        この時点では、ご注文やお支払いは確定しておりません。
       </p>
 
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">

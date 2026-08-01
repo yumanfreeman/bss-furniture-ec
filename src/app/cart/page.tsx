@@ -44,14 +44,14 @@ export default function CartPage() {
     <div className="mx-auto max-w-3xl px-6 py-16">
       {/* ヘッダー */}
       <div className="mb-10">
-        <p className="text-[9px] font-medium tracking-[0.5em] text-amber-500 uppercase">Cart</p>
-        <h1 className="mt-1 text-2xl font-light tracking-wider text-neutral-200">カート</h1>
+        <p className="text-[9px] font-medium tracking-[0.5em] text-amber-500 uppercase">Quote List</p>
+        <h1 className="mt-1 text-2xl font-light tracking-wider text-neutral-200">見積もりリスト</h1>
       </div>
 
       {items.length === 0 ? (
         <div className="flex flex-col items-center gap-6 py-20 text-center">
           <ShoppingCart size={40} className="text-neutral-700" />
-          <p className="text-sm text-neutral-500">カートに商品がありません</p>
+          <p className="text-sm text-neutral-500">見積もりリストに商品がありません</p>
           <Link
             href="/products"
             className="border border-amber-500/50 px-6 py-2.5 text-xs font-medium tracking-widest text-amber-400 uppercase transition-colors hover:bg-amber-500/10"
@@ -156,7 +156,7 @@ export default function CartPage() {
               </p>
             )}
             <div className="flex items-center justify-between">
-              <span className="text-sm text-neutral-400">小計（税込）</span>
+              <span className="text-sm text-neutral-400">参考小計（税込）</span>
               <span className="text-lg font-light text-amber-400">{formatYen(subtotal)}</span>
             </div>
             <p className="text-[10px] text-neutral-600">
@@ -170,13 +170,13 @@ export default function CartPage() {
               href="/checkout"
               className="flex items-center justify-center rounded-xl bg-amber-500 px-6 py-4 text-sm font-medium tracking-wide text-neutral-950 transition-colors hover:bg-amber-400"
             >
-              注文内容を確認する
+              この内容で見積もりを依頼する
             </Link>
             <Link
               href="/products"
               className="flex items-center justify-center rounded-xl border border-neutral-700 px-6 py-4 text-sm font-medium text-neutral-400 transition-colors hover:border-neutral-500 hover:text-neutral-200"
             >
-              買い物を続ける
+              他の商品を見る
             </Link>
           </div>
         </>

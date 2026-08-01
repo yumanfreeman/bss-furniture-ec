@@ -108,12 +108,12 @@ export default function CheckoutPage() {
         className="mb-8 flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-300 transition-colors"
       >
         <ArrowLeft size={14} />
-        カートに戻る
+        見積もりリストに戻る
       </Link>
 
       <div className="mb-8">
-        <p className="text-[9px] font-medium tracking-[0.5em] text-amber-500 uppercase">Checkout</p>
-        <h1 className="mt-1 text-2xl font-light tracking-wider text-neutral-200">注文情報入力</h1>
+        <p className="text-[9px] font-medium tracking-[0.5em] text-amber-500 uppercase">Quote Request</p>
+        <h1 className="mt-1 text-2xl font-light tracking-wider text-neutral-200">お見積もりのご依頼</h1>
       </div>
 
       <form onSubmit={handleSubmit}>
@@ -121,7 +121,7 @@ export default function CheckoutPage() {
           {/* 左カラム：入力フォーム */}
           <div className="space-y-5">
             <h2 className="text-sm font-medium text-neutral-300 border-b border-neutral-800 pb-3">
-              ご注文者情報
+              ご依頼者情報
             </h2>
 
             <Field label="お名前" required>
@@ -166,7 +166,7 @@ export default function CheckoutPage() {
               />
             </Field>
 
-            <Field label="配送先住所">
+            <Field label="設置・配送予定先の住所">
               <input
                 type="text"
                 className={inputCls}
@@ -180,7 +180,7 @@ export default function CheckoutPage() {
               <textarea
                 className={`${inputCls} resize-none`}
                 rows={4}
-                placeholder="配送日時のご希望・組み立てオプション等（任意）"
+                placeholder="ご希望の納期、設置・組立のご要望、内装のご相談など（任意）"
                 value={form.notes}
                 onChange={set("notes")}
               />
@@ -197,7 +197,7 @@ export default function CheckoutPage() {
           <div>
             <div className="sticky top-6 space-y-4">
               <h2 className="text-sm font-medium text-neutral-300 border-b border-neutral-800 pb-3">
-                ご注文内容
+                ご依頼内容
               </h2>
 
               <div className="divide-y divide-neutral-800/60">
@@ -221,11 +221,11 @@ export default function CheckoutPage() {
 
               <div className="border-t border-neutral-800 pt-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-neutral-400">小計（税込）</span>
+                  <span className="text-xs text-neutral-400">参考小計（税込）</span>
                   <span className="text-base font-light text-amber-400">{formatYen(subtotal)}</span>
                 </div>
                 <p className="mt-1.5 text-[10px] text-neutral-600">
-                  送料・施工費は別途ご案内いたします。
+                  送料・設置費・施工費は、内容確認後にご案内します。
                 </p>
               </div>
 
@@ -240,12 +240,20 @@ export default function CheckoutPage() {
                     送信中...
                   </>
                 ) : (
-                  "注文を送信する"
+                  "この内容で見積もりを依頼する"
                 )}
               </button>
 
               <p className="text-[10px] text-center text-neutral-600">
-                送信後、担当者よりご連絡いたします。
+                送信後、内容を確認のうえ担当者よりご連絡いたします。
+                この時点では注文確定・お支払いは発生しません。
+              </p>
+              <p className="text-[10px] text-center text-neutral-600">
+                見積依頼を送信することで、
+                <Link href="/terms" className="underline hover:text-amber-400">利用規約</Link>
+                および
+                <Link href="/privacy" className="underline hover:text-amber-400">プライバシーポリシー</Link>
+                に同意したものとみなされます。
               </p>
             </div>
           </div>

@@ -42,7 +42,7 @@ export async function submitOrder(
   // バリデーション
   if (!payload.customerName.trim()) return { orderNumber: null, orderId: null, error: "お名前を入力してください。" };
   if (!payload.customerEmail.trim()) return { orderNumber: null, orderId: null, error: "メールアドレスを入力してください。" };
-  if (!payload.items.length) return { orderNumber: null, orderId: null, error: "カートが空です。" };
+  if (!payload.items.length) return { orderNumber: null, orderId: null, error: "見積もりリストに商品がありません。" };
 
   const supabase = createClient(); // anon key
 

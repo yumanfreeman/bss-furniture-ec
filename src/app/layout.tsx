@@ -94,6 +94,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </p>
                 <ul className="space-y-4">
                   {[
+                    { label: "About",           href: "/about"           },
                     { label: "Products",        href: "/products"        },
                     { label: "Works",           href: "/works"           },
                     { label: "Interior",        href: "/interior"        },
@@ -116,6 +117,27 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
             {/* 区切り線 */}
             <div className="mt-20 h-px bg-neutral-800" />
+
+            {/* 法的表記リンク */}
+            <ul className="flex flex-wrap justify-center gap-x-8 gap-y-3">
+              {[
+                { label: "特定商取引法に基づく表記", href: "/tokusho" },
+                { label: "プライバシーポリシー",       href: "/privacy" },
+                { label: "利用規約",                   href: "/terms"   },
+              ].map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="text-[10px] tracking-[0.15em] text-neutral-600 transition-colors duration-200 hover:text-amber-400"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            {/* 区切り線 */}
+            <div className="mt-8 h-px bg-neutral-800" />
 
             {/* コピーライト */}
             <p className="mt-8 text-center text-[10px] tracking-[0.4em] text-neutral-700 uppercase">

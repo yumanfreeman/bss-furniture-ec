@@ -52,12 +52,12 @@ export function AddToCartButton({
       {added ? (
         <>
           <Check size={16} />
-          カートに追加しました
+          見積もりリストに追加しました
         </>
       ) : (
         <>
           <ShoppingCart size={16} />
-          カートに入れる
+          見積もりリストに追加
         </>
       )}
     </button>

@@ -12,27 +12,21 @@ import { AddToCartButton } from "./add-to-cart-button";
 import { ProductCard } from "@/components/product-card";
 import type { Category, ProductDetail, ProductImage, ProductListItem } from "@/lib/types";
 
-// Complete Your Salon（カテゴリ違いの相性商品）の対象カテゴリ候補
-const COMPLEMENTARY_CATEGORY_SLUGS = [
-  "mirror",
-  "trolley",
-  "stool",
-  "chair",
-  "set-chair",
-  "shampoo",
-  "shampoo-stand",
-];
+// Complete Your Salon（カテゴリ違いの相性商品）
+// 現在の商品カテゴリごとに、優先表示する相性カテゴリの順序を定義（実際のカテゴリスラッグに準拠）
+const SALON_STYLING_PRIORITY: Record<string, string[]> = {
+  "mirror": ["salon-chair", "trolley", "stool", "shampoo-backwash"],
+  "salon-chair": ["mirror", "trolley", "stool", "shampoo-backwash"],
+  "barber-chair": ["mirror", "trolley", "stool", "shampoo-backwash"],
+  "recline-chair": ["mirror", "trolley", "stool", "shampoo-backwash"],
+  "shampoo-chair": ["salon-chair", "mirror", "trolley", "stool"],
+  "shampoo-backwash": ["salon-chair", "mirror", "trolley", "stool"],
+  "beauty-bed": ["stool", "trolley", "accessories", "mirror"],
+  "sofa": ["mirror", "salon-chair", "trolley", "accessories"],
+};
 
-// 空間提案として組み合わせが伝わる表示順（Mirror → Chair → Trolley → Shampoo）
-const SALON_FLOW_ORDER = [
-  "mirror",
-  "chair",
-  "set-chair",
-  "trolley",
-  "shampoo",
-  "shampoo-stand",
-  "stool",
-];
+// 上記に定義が無いカテゴリ（accessories 等）向けのデフォルト優先順
+const SALON_STYLING_DEFAULT = ["mirror", "salon-chair", "trolley", "stool"];
 
 // キャッチコピー（商品共通・仮テキスト。DBにフィールドが無いため固定文言）
 const PRODUCT_TAGLINE = "空間の質を上げる、静かな存在感。";
@@ -200,7 +194,9 @@ export default async function ProductDetailPage({
   if (!product) notFound();
 
   // Complete Your Salon（カテゴリ違いの相性商品：ミラー・チェア・ワゴン・シャンプー台等を1点ずつ）
-  const complementarySlugs = COMPLEMENTARY_CATEGORY_SLUGS.filter((s) => s !== cat.slug);
+  const complementarySlugs = (SALON_STYLING_PRIORITY[cat.slug] ?? SALON_STYLING_DEFAULT).filter(
+    (s) => s !== cat.slug,
+  );
   let complementaryProducts: ProductListItem[] = [];
   if (complementarySlugs.length > 0) {
     const { data: compCatsData } = await supabase
@@ -230,12 +226,12 @@ export default async function ProductDetailPage({
         complementaryProducts.push(p);
       }
 
-      // 空間提案として伝わるよう Mirror → Chair → Trolley → Shampoo の順に並べ替え
+      // 現在の商品カテゴリに応じた優先順で並べ替え（取得できないカテゴリは自然にスキップされる）
       complementaryProducts.sort((a, b) => {
         const aSlug = extractCategory(a.categories)?.slug ?? "";
         const bSlug = extractCategory(b.categories)?.slug ?? "";
-        const aIdx = SALON_FLOW_ORDER.indexOf(aSlug);
-        const bIdx = SALON_FLOW_ORDER.indexOf(bSlug);
+        const aIdx = complementarySlugs.indexOf(aSlug);
+        const bIdx = complementarySlugs.indexOf(bSlug);
         return (aIdx === -1 ? 999 : aIdx) - (bIdx === -1 ? 999 : bIdx);
       });
     }
@@ -399,9 +395,16 @@ export default async function ProductDetailPage({
                 <p className="mt-1.5 text-[11px] text-neutral-600">税込・卸価格</p>
               </>
             ) : (
-              <p className="mt-2 text-lg font-light tracking-wide text-neutral-400">
-                価格はお問い合わせください
-              </p>
+              // 価格未設定は欠損ではなく仕様。BSS は提案型・見積型の販売のため、
+              // メーカーとの契約条件・サロンの規模・運賃や施工費で価格が変わる。
+              <>
+                <p className="mt-2 text-lg font-light tracking-wide text-neutral-200">
+                  価格：お問い合わせください
+                </p>
+                <p className="mt-2 text-[12px] leading-relaxed text-neutral-500">
+                  サロンの規模・仕様・導入内容に応じて、最適なお見積りをご案内いたします。
+                </p>
+              </>
             )}
           </div>
 
@@ -432,9 +435,9 @@ export default async function ProductDetailPage({
             </p>
           )}
 
-          {/* ── CTAクラスター（お問い合わせ・見積もり／カートに入れる／カートを見るの3構成） ── */}
+          {/* ── CTAクラスター（お問い合わせ・見積もり／見積もりリストに追加／見積もりリストを見るの3構成） ── */}
           <div className="space-y-3 rounded-2xl border border-neutral-800/70 bg-neutral-900/20 p-5">
-            {/* カートに入れる（価格未設定商品は非表示） */}
+            {/* 見積もりリストに追加（価格未設定商品は非表示） */}
             {product.selling_price != null && product.selling_price > 0 && (
               <AddToCartButton
                 productId={product.id}
@@ -455,14 +458,14 @@ export default async function ProductDetailPage({
               categorySlug={cat.slug}
             />
 
-            {/* カートを見る／仕様書PDF */}
+            {/* 見積もりリストを見る／仕様書PDF */}
             <div className="flex items-center justify-between gap-4 pt-1">
               <Link
                 href="/cart"
                 className="flex items-center gap-1.5 text-xs text-neutral-500 transition-colors hover:text-amber-400"
               >
                 <ShoppingCart size={13} />
-                カートを見る
+                見積もりリストを見る
               </Link>
               {product.pdf_url && (
                 <a
