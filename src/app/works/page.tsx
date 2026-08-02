@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { slugifyForUrl } from "@/lib/slugify";
 import { extractCategory } from "@/lib/types";
+import { getPublishedWorks } from "@/lib/works-data";
 import type { Category } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -48,6 +49,9 @@ type WorkItem = {
 };
 
 export default async function WorksPage() {
+  // 施工事例（1店舗 = 1ページ）。static データのため DB へは問い合わせない
+  const caseStudies = getPublishedWorks();
+
   const supabase = createClient();
 
   // サロン設置イメージ（image_type === 'usage'、公開中のBSS商品のみ）を取得
@@ -104,7 +108,77 @@ export default async function WorksPage() {
         </p>
       </section>
 
-      {/* ── 施工事例 / サロン設置イメージ ── */}
+      {/* ── 施工事例（1店舗 = 1ページ。static データから生成） ── */}
+      {caseStudies.length > 0 && (
+        <section className="border-b border-neutral-800">
+          <div className="mx-auto max-w-7xl px-6 py-24">
+            <div className="mb-14">
+              <p className="mb-3 text-[10px] font-medium tracking-[0.6em] text-amber-500 uppercase">
+                Case Studies
+              </p>
+              <h2 className="text-xl font-light tracking-wider text-neutral-200">施工事例</h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3">
+              {caseStudies.map((w) => (
+                <Link
+                  key={w.slug}
+                  href={`/works/${w.slug}`}
+                  className="group flex flex-col overflow-hidden border border-neutral-800 bg-neutral-950 transition-[transform,border-color,box-shadow] duration-[500ms] ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-[0_24px_70px_-24px_rgba(0,0,0,0.9)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                >
+                  <span className="relative block aspect-[4/3] w-full overflow-hidden">
+                    <Image
+                      src={w.hero.src}
+                      alt={w.hero.alt}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                      unoptimized
+                      className="object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.05] motion-reduce:group-hover:scale-100"
+                    />
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                    <span className="absolute top-5 right-5 border border-amber-500/30 bg-black/50 px-3 py-1 text-[10px] tracking-[0.25em] text-amber-500/90">
+                      {w.genre}
+                    </span>
+                  </span>
+
+                  <span className="flex flex-1 flex-col p-7">
+                    <span className="text-[10px] tracking-[0.3em] text-amber-500/80">
+                      {w.location}
+                    </span>
+                    <span className="mt-2.5 text-lg font-light tracking-widest text-neutral-100 transition-colors duration-300 group-hover:text-amber-300">
+                      {w.storeName}
+                    </span>
+
+                    <span className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-[11px] tracking-wider text-neutral-500">
+                      {w.info.areaTsubo && <span>約{w.info.areaTsubo}坪</span>}
+                      {w.info.seats && <span>セット面 {w.info.seats}席</span>}
+                      {w.info.shampooUnits && <span>シャンプー台 {w.info.shampooUnits}台</span>}
+                    </span>
+
+                    <span className="mt-7 inline-flex w-fit flex-col gap-2">
+                      <span className="inline-flex items-center gap-2.5 text-[10px] font-medium tracking-[0.3em] text-amber-500 uppercase transition-colors duration-300 group-hover:text-amber-300">
+                        詳しく見る
+                        <span
+                          aria-hidden="true"
+                          className="inline-block transition-transform duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-1.5 motion-reduce:group-hover:translate-x-0"
+                        >
+                          →
+                        </span>
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="h-px w-0 bg-amber-400/70 transition-[width] duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:w-full motion-reduce:transition-none"
+                      />
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── サロン設置イメージ（商品の usage 画像から自動生成） ── */}
       <section className="mx-auto max-w-7xl px-6 py-24">
 
         {/* セクションラベル */}

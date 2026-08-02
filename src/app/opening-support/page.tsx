@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 const OPENING_SUPPORT_TITLE = "Opening Support | BSS Beauty Salon Suppliers";
 const OPENING_SUPPORT_DESCRIPTION =
-  "美容室の開業に必要な家具選定、内装設計、導線計画、納品スケジュールまで。BSSが理想のサロンづくりを一貫してサポートします。";
+  "物件選定、レイアウト、内装、美容家具、開業準備まで。BSSがサロン開業をトータルサポートします。";
 
 export const metadata: Metadata = {
   title: OPENING_SUPPORT_TITLE,
@@ -17,142 +17,190 @@ export const metadata: Metadata = {
   },
 };
 
-const SUPPORTS: {
-  key: string;
-  num: string;
-  en: string;
-  desc: string;
-  gradient: string;
-  accent: string;
-}[] = [
+/** 物件探しからオープンまでの流れ */
+const FLOW: { num: string; ja: string; desc: string }[] = [
   {
-    key: "planning",
     num: "01",
-    en: "Planning",
-    desc: "開業コンセプト、ターゲット、メニュー構成に合わせた空間計画を行います。",
-    gradient: "from-stone-700 via-neutral-800 to-neutral-950",
-    accent: "from-amber-900/50 to-transparent",
+    ja: "無料相談",
+    desc: "開業時期、エリア、予算、希望するサロンのイメージを伺います。",
   },
   {
-    key: "interior",
     num: "02",
-    en: "Interior",
-    desc: "内装デザイン、リフォーム、施工スケジュールまでサポートします。",
-    gradient: "from-zinc-700 via-neutral-800 to-neutral-950",
-    accent: "from-neutral-500/20 to-transparent",
+    ja: "物件探し・物件確認",
+    desc: "候補物件の広さ、設備、導線、工事条件などを確認します。",
   },
   {
-    key: "furniture",
     num: "03",
-    en: "Furniture",
-    desc: "椅子、ミラー、シャンプー台など、空間に合う美容家具を選定します。",
-    gradient: "from-neutral-700 via-stone-800 to-neutral-950",
-    accent: "from-amber-950/60 to-transparent",
+    ja: "レイアウト設計",
+    desc: "セット面、シャンプー台、受付、待合などの配置を計画します。",
   },
   {
-    key: "launch",
     num: "04",
-    en: "Launch",
-    desc: "納品、設置、開業前準備までスムーズに進行できるよう支援します。",
-    gradient: "from-amber-950/80 via-neutral-900 to-neutral-950",
-    accent: "from-amber-900/30 to-transparent",
+    ja: "内装デザイン・見積もり",
+    desc: "サロンコンセプトに合わせた内装デザインと工事費用をご提案します。",
+  },
+  {
+    num: "05",
+    ja: "美容家具・設備選定",
+    desc: "チェア、セット面、シャンプー台、レセプション、ソファーなどを選定します。",
+  },
+  {
+    num: "06",
+    ja: "施工・設置",
+    desc: "内装工事、美容家具の搬入、設置まで進行管理します。",
+  },
+  {
+    num: "07",
+    ja: "オープン準備",
+    desc: "開業前の最終確認や必要な準備をサポートします。",
+  },
+];
+
+/** BSSのサポート内容 */
+const SUPPORTS: { en: string; ja: string; desc: string }[] = [
+  {
+    en: "Property Selection",
+    ja: "物件選定サポート",
+    desc: "広さ・設備・工事条件を確認し、サロンとして成立する物件かを一緒に判断します。",
+  },
+  {
+    en: "Layout Planning",
+    ja: "レイアウト設計",
+    desc: "席数と動線から配置を計画します。将来の増席も見据えて設計します。",
+  },
+  {
+    en: "Interior & Construction",
+    ja: "内装デザイン・施工",
+    desc: "コンセプト設計から施工・仕上げまで対応します。工程はこちらで管理します。",
+  },
+  {
+    en: "Furniture & Equipment",
+    ja: "美容家具・設備選定",
+    desc: "内装に合わせて家具と設備を選定します。素材と色を揃えて統一感を出します。",
+  },
+  {
+    en: "Schedule Management",
+    ja: "開業スケジュール管理",
+    desc: "物件契約から開業日まで逆算して進めます。納期の遅れを未然に防ぎます。",
+  },
+  {
+    en: "Pre-Opening Support",
+    ja: "オープン準備サポート",
+    desc: "設備の動作確認や什器の最終調整を行います。開業直前まで伴走します。",
   },
 ];
 
 export default function OpeningSupportPage() {
   return (
     <div className="bg-neutral-950">
-
       {/* ── Hero ── */}
       <section className="border-b border-neutral-800 px-6 py-32 text-center">
         <p className="mb-5 text-[10px] font-medium tracking-[0.7em] text-amber-500 uppercase">
           Opening Support
         </p>
-        <h1 className="text-4xl font-light leading-snug tracking-wider text-neutral-100 sm:text-5xl">
-          Salon Opening
-          <br />
-          <span className="text-amber-400">Support</span>
+        <h1 className="mx-auto max-w-3xl text-2xl leading-snug font-light tracking-wider text-neutral-100 sm:text-4xl">
+          物件探しからオープンまで、
+          <br className="hidden sm:block" />
+          <span className="text-amber-400">サロン開業をトータルサポート</span>
         </h1>
         <div className="mx-auto my-10 h-px w-16 bg-amber-500/40" />
         <p className="mx-auto max-w-lg text-sm leading-[2] text-neutral-500">
-          美容室の開業に必要な家具選定、内装設計、導線計画、納品スケジュールまで。
+          物件選定、レイアウト、内装、美容家具、開業準備まで、
           <br className="hidden sm:block" />
-          BSSが理想のサロンづくりを一貫してサポートします。
+          サロンづくりに必要な工程を一括でサポートします。
         </p>
       </section>
 
-      {/* ── Support Cards ── */}
-      <section className="mx-auto max-w-7xl px-6 py-28">
+      {/* ── OPENING FLOW ── */}
+      <Section en="Opening Flow" ja="物件探しからオープンまでの流れ">
+        <ol className="grid grid-cols-1 gap-px bg-neutral-800 sm:grid-cols-2 lg:grid-cols-4">
+          {FLOW.map((f) => (
+            <li key={f.num} className="flex flex-col gap-4 bg-neutral-950 px-7 py-10">
+              <span className="font-mono text-3xl font-extralight text-amber-500/30">{f.num}</span>
+              <div className="h-px w-8 bg-amber-600/50" />
+              <p className="text-sm font-light tracking-wider text-neutral-100">{f.ja}</p>
+              <p className="text-[12px] leading-[1.95] text-neutral-500">{f.desc}</p>
+            </li>
+          ))}
+        </ol>
+      </Section>
 
-        {/* セクションラベル */}
-        <div className="mb-16 flex items-center gap-6">
-          <div className="h-px flex-1 bg-neutral-800" />
-          <p className="text-[10px] tracking-[0.5em] text-neutral-600 uppercase">Our Support</p>
-          <div className="h-px flex-1 bg-neutral-800" />
-        </div>
-
-        {/* カードグリッド */}
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      {/* ── SUPPORT CONTENT ── */}
+      <Section en="Support Content" ja="BSSのサポート内容" bordered>
+        <div className="grid grid-cols-1 gap-px bg-neutral-800 sm:grid-cols-2 lg:grid-cols-3">
           {SUPPORTS.map((s) => (
             <article
-              key={s.key}
-              className="group flex flex-col overflow-hidden border border-neutral-800 transition-all duration-500 hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-[0_20px_60px_rgba(0,0,0,0.7)]"
+              key={s.ja}
+              className="group flex flex-col gap-4 bg-neutral-950 px-8 py-11 transition-colors duration-500 hover:bg-neutral-900/60"
             >
-              {/* グラデーションプレースホルダー */}
-              <div
-                className={`relative aspect-[4/3] w-full bg-gradient-to-br ${s.gradient}`}
-              >
-                <div
-                  className={`absolute inset-0 bg-gradient-to-t ${s.accent} opacity-60 transition-opacity duration-500 group-hover:opacity-80`}
-                />
-                {/* 番号装飾 */}
-                <span className="absolute right-5 top-5 select-none font-mono text-6xl font-extralight text-white/[0.06]">
-                  {s.num}
-                </span>
-              </div>
-
-              {/* テキストエリア */}
-              <div className="flex flex-1 flex-col gap-4 bg-neutral-900 px-7 py-8">
-                <div className="h-px w-8 bg-amber-600/40 transition-all duration-300 group-hover:w-16 group-hover:bg-amber-400" />
-                <h2 className="text-lg font-light tracking-[0.15em] text-neutral-100 transition-colors duration-300 group-hover:text-amber-300">
-                  {s.en}
-                </h2>
-                <p className="text-xs leading-[1.95] text-neutral-500">{s.desc}</p>
-              </div>
+              <p className="text-[15px] font-light tracking-[0.15em] text-neutral-100 transition-colors duration-500 group-hover:text-amber-300">
+                {s.en}
+              </p>
+              <p className="text-[11px] tracking-[0.25em] text-amber-500/80">{s.ja}</p>
+              <div className="h-px w-8 bg-amber-600/50 transition-[width,background-color] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:w-16 group-hover:bg-amber-400" />
+              <p className="text-[12px] leading-[1.95] text-neutral-500">{s.desc}</p>
             </article>
           ))}
         </div>
-      </section>
+      </Section>
 
       {/* ── CTA ── */}
       <section className="border-t border-neutral-800 px-6 py-28 text-center">
-        <p className="mb-4 text-[10px] tracking-[0.6em] text-amber-500 uppercase">
-          Consultation
+        <p className="mb-4 text-[10px] font-medium tracking-[0.6em] text-amber-500 uppercase">
+          Start Your Salon
         </p>
-        <h2 className="mb-6 text-2xl font-light tracking-wider text-neutral-200 sm:text-3xl">
-          理想のサロンづくりをご相談ください
+        <h2 className="mb-8 text-2xl font-light tracking-wider text-neutral-200 sm:text-3xl">
+          サロン開業について相談する
         </h2>
-        <p className="mx-auto mb-14 max-w-md text-sm leading-[1.9] text-neutral-500">
-          物件選びから内装、家具選定、開業準備まで、
-          <br className="hidden sm:block" />
-          BSSがワンストップでサポートします。
-        </p>
+        <div className="mx-auto mb-14 h-px w-12 bg-amber-500/40" />
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Link
             href="/contact"
             className="inline-block bg-amber-500 px-12 py-4 text-xs font-medium tracking-[0.3em] text-neutral-950 uppercase transition-colors hover:bg-amber-400"
           >
-            開業相談する →
+            無料相談
+          </Link>
+          <Link
+            href="/works"
+            className="inline-block border border-neutral-700 px-12 py-4 text-xs font-light tracking-[0.3em] text-neutral-400 uppercase transition-colors hover:border-amber-500/60 hover:text-amber-400"
+          >
+            施工事例を見る
           </Link>
           <Link
             href="/products"
-            className="inline-block border border-neutral-700 px-12 py-4 text-xs font-light tracking-[0.3em] text-neutral-400 uppercase transition-colors hover:border-amber-500/60 hover:text-amber-400"
+            className="inline-block px-12 py-4 text-xs font-light tracking-[0.3em] text-neutral-500 uppercase transition-colors hover:text-amber-400"
           >
-            商品を見る →
+            商品を見る
           </Link>
         </div>
       </section>
-
     </div>
+  );
+}
+
+/** 英語見出し + 日本語補足の共通セクション */
+function Section({
+  en,
+  ja,
+  children,
+  bordered,
+}: {
+  en: string;
+  ja: string;
+  children: React.ReactNode;
+  bordered?: boolean;
+}) {
+  return (
+    <section className={bordered ? "border-t border-neutral-800 py-28" : "py-28"}>
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="mb-16">
+          <p className="mb-3 text-[10px] font-medium tracking-[0.6em] text-amber-500 uppercase">
+            {en}
+          </p>
+          <h2 className="text-xl font-light tracking-wider text-neutral-200">{ja}</h2>
+        </div>
+        {children}
+      </div>
+    </section>
   );
 }

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { sortCategories } from "@/lib/category-order";
 import { ProductCard } from "@/components/product-card";
 import { ServiceCardCarousel } from "@/components/service-card-carousel";
+import { INSTAGRAM_URL } from "@/lib/social";
 import type { Category, ProductListItem } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -157,7 +158,7 @@ const CATEGORY_CARDS: {
     en: "Consulting",
     ja: "コンサルティング",
     desc: "集客・採用・運営まで、サロン経営のご相談に応じます。",
-    href: "/contact",
+    href: "/consulting",
     image: "/images/cards/consulting.jpg",
     tint: "from-zinc-700/35",
   },
@@ -476,7 +477,7 @@ export default async function TopPage() {
             {INSTAGRAM_POSTS.map((post) => (
               <a
                 key={post.key}
-                href="https://www.instagram.com/beauty_salon_suppliers.jp/"
+                href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group relative aspect-square overflow-hidden border border-neutral-800 transition-all duration-500 hover:border-amber-500/40 hover:shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
@@ -512,7 +513,7 @@ export default async function TopPage() {
           {/* Instagram 導線ボタン */}
           <div className="mt-14 flex justify-center">
             <a
-              href="https://www.instagram.com/beauty_salon_suppliers.jp/"
+              href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-4 border border-neutral-700 px-10 py-4 text-xs font-light tracking-[0.4em] text-neutral-400 uppercase transition-all duration-300 hover:border-amber-500/60 hover:text-amber-400"

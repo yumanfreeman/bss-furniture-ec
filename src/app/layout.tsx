@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { CartButton } from "@/components/cart-button";
 import { MobileNav } from "@/components/mobile-nav";
+import { INSTAGRAM_URL } from "@/lib/social";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://bss-japan.com";
 
@@ -85,6 +86,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   リフォーム、開業支援まで一貫してサポートする
                   サロン空間ブランドです。
                 </p>
+
+                {/* SNS 導線。URL は src/lib/social.ts に集約している */}
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group mt-8 inline-flex items-center gap-3 border border-neutral-800 px-5 py-3 text-neutral-500 transition-colors duration-300 hover:border-amber-500/50 hover:text-amber-400"
+                >
+                  <InstagramIcon />
+                  <span className="text-[11px] tracking-[0.25em]">Instagram</span>
+                </a>
               </div>
 
               {/* 右: ナビ */}
@@ -148,5 +160,30 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </footer>
       </body>
     </html>
+  );
+}
+
+/**
+ * Instagram アイコン。
+ * lucide-react の新しいバージョンではブランドアイコンが提供されないため、
+ * 線幅と色を周囲に合わせられるインライン SVG で描く。
+ */
+function InstagramIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="2" y="2" width="20" height="20" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" stroke="none" />
+    </svg>
   );
 }
