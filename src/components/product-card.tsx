@@ -56,12 +56,19 @@ export function ProductCard({ p }: { p: ProductListItem }) {
         {p.sku && (
           <p className="font-mono text-[9px] text-neutral-700">{p.sku}</p>
         )}
+        {/*
+          価格表記。selling_price は固定販売価格ではなく参考価格。
+          未設定は欠損ではなく「正式見積が必要」を意味する（0 円ではない）。
+        */}
         <p className="mt-auto pt-1.5 text-sm font-semibold text-amber-400">
           {p.selling_price != null ? (
-            formatYen(p.selling_price)
+            <>
+              <span className="mr-1 text-[10px] font-normal text-neutral-500">参考価格</span>
+              {formatYen(p.selling_price)}
+            </>
           ) : (
             <span className="text-[10px] font-normal text-neutral-600">
-              価格：お問い合わせください
+              価格：お見積り
             </span>
           )}
         </p>

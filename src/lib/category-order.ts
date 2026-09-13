@@ -8,19 +8,15 @@ export const CATEGORY_ORDER: Record<string, number> = {
   "barber-chair":      200,
   "recline-chair":     300,
   "beauty-bed":        400,
-  "shampoo-chair":     500,
-  "shampoo-backwash":  600,
-  "mirror":            700,
-  "stool":             800,
-  "trolley":           900,
-  "sofa":             1000,
-  "other":            1100,
-  "mirror-only":      1200,
-  "accessories":      1300,
+  "mirror":            500,
+  "stool":             600,
+  "trolley":           700,
+  "sofa":              800,
+  "other":             900,
+  "mirror-only":      1000,
 
   // 後方互換（旧スラッグ）
   "chair":             100,
-  "shampoo":           500,
 };
 
 export function getCategoryPriorityByNameSlug(

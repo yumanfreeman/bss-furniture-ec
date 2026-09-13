@@ -180,11 +180,22 @@ export default async function CategoryPage({
                       {p.sku && (
                         <p className="font-mono text-[9px] text-neutral-700">{p.sku}</p>
                       )}
-                      {p.selling_price != null && (
-                        <p className="mt-auto pt-2 text-sm font-semibold text-amber-400">
-                          {formatYen(p.selling_price)}
-                        </p>
-                      )}
+                      {/* 価格表記は ProductCard と同一の考え方に統一する。
+                          価格あり → 参考価格 / 価格なし → お見積り。 */}
+                      <p className="mt-auto pt-2 text-sm font-semibold text-amber-400">
+                        {p.selling_price != null ? (
+                          <>
+                            <span className="mr-1 text-[10px] font-normal text-neutral-500">
+                              参考価格
+                            </span>
+                            {formatYen(p.selling_price)}
+                          </>
+                        ) : (
+                          <span className="text-[10px] font-normal text-neutral-600">
+                            価格：お見積り
+                          </span>
+                        )}
+                      </p>
                     </div>
                   </Link>
                 );

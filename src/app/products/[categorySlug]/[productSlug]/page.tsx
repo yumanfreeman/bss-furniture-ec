@@ -9,20 +9,19 @@ import { ImageGallery } from "./image-gallery";
 import { InstallationGallery } from "./installation-gallery";
 import { InquirySection } from "./inquiry-section";
 import { AddToCartButton } from "./add-to-cart-button";
+import { WhyThisProduct } from "./why-this-product";
 import { ProductCard } from "@/components/product-card";
 import type { Category, ProductDetail, ProductImage, ProductListItem } from "@/lib/types";
 
 // Complete Your Salon（カテゴリ違いの相性商品）
 // 現在の商品カテゴリごとに、優先表示する相性カテゴリの順序を定義（実際のカテゴリスラッグに準拠）
 const SALON_STYLING_PRIORITY: Record<string, string[]> = {
-  "mirror": ["salon-chair", "trolley", "stool", "shampoo-backwash"],
-  "salon-chair": ["mirror", "trolley", "stool", "shampoo-backwash"],
-  "barber-chair": ["mirror", "trolley", "stool", "shampoo-backwash"],
-  "recline-chair": ["mirror", "trolley", "stool", "shampoo-backwash"],
-  "shampoo-chair": ["salon-chair", "mirror", "trolley", "stool"],
-  "shampoo-backwash": ["salon-chair", "mirror", "trolley", "stool"],
-  "beauty-bed": ["stool", "trolley", "accessories", "mirror"],
-  "sofa": ["mirror", "salon-chair", "trolley", "accessories"],
+  "mirror": ["salon-chair", "trolley", "stool"],
+  "salon-chair": ["mirror", "trolley", "stool"],
+  "barber-chair": ["mirror", "trolley", "stool"],
+  "recline-chair": ["mirror", "trolley", "stool"],
+  "beauty-bed": ["stool", "trolley", "mirror"],
+  "sofa": ["mirror", "salon-chair", "trolley"],
 };
 
 // 上記に定義が無いカテゴリ（accessories 等）向けのデフォルト優先順
@@ -388,18 +387,21 @@ export default async function ProductDetailPage({
               Price
             </p>
             {product.selling_price != null && product.selling_price > 0 ? (
+              // 固定販売価格ではなく参考価格。張地・脚・オプション・送料・設置・
+              // 施工費や案件条件によって最終金額は変わる。
+              // 税区分はDBで管理していないため、税込／税別は明記しない。
               <>
                 <p className="mt-2 text-4xl font-light tracking-tight text-amber-400">
                   {formatYen(product.selling_price)}
                 </p>
-                <p className="mt-1.5 text-[11px] text-neutral-600">税込・卸価格</p>
+                <p className="mt-1.5 text-[11px] text-neutral-600">参考価格</p>
               </>
             ) : (
               // 価格未設定は欠損ではなく仕様。BSS は提案型・見積型の販売のため、
               // メーカーとの契約条件・サロンの規模・運賃や施工費で価格が変わる。
               <>
                 <p className="mt-2 text-lg font-light tracking-wide text-neutral-200">
-                  価格：お問い合わせください
+                  価格：お見積り
                 </p>
                 <p className="mt-2 text-[12px] leading-relaxed text-neutral-500">
                   サロンの規模・仕様・導入内容に応じて、最適なお見積りをご案内いたします。
@@ -411,16 +413,19 @@ export default async function ProductDetailPage({
           {/* Specifications（SIZE / COLOR / MATERIAL / DELIVERY / PRODUCTION） */}
           {specRows.length > 0 && (
             <div>
-              <p className="mb-1 text-[9px] font-medium tracking-[0.5em] text-neutral-600 uppercase">
+              <p className="mb-2.5 text-[9px] font-medium tracking-[0.5em] text-neutral-600 uppercase">
                 Specifications
               </p>
-              <div className="divide-y divide-neutral-800/60">
+              {/* 先頭行にも罫線を引き、値が長い場合はラベルと折り返しが衝突しないようにする */}
+              <div className="divide-y divide-neutral-800/60 border-t border-neutral-800/60">
                 {specRows.map((s) => (
-                  <div key={s.label} className="flex items-center justify-between py-2.5">
-                    <span className="text-[10px] tracking-[0.25em] text-neutral-600">
+                  <div key={s.label} className="flex items-start justify-between gap-6 py-3">
+                    <span className="shrink-0 pt-px text-[10px] tracking-[0.25em] text-neutral-600">
                       {s.label}
                     </span>
-                    <span className="text-right text-xs text-neutral-300">{s.value}</span>
+                    <span className="text-right text-xs leading-relaxed text-neutral-300">
+                      {s.value}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -437,18 +442,26 @@ export default async function ProductDetailPage({
 
           {/* ── CTAクラスター（お問い合わせ・見積もり／見積もりリストに追加／見積もりリストを見るの3構成） ── */}
           <div className="space-y-3 rounded-2xl border border-neutral-800/70 bg-neutral-900/20 p-5">
-            {/* 見積もりリストに追加（価格未設定商品は非表示） */}
-            {product.selling_price != null && product.selling_price > 0 && (
-              <AddToCartButton
-                productId={product.id}
-                productName={product.product_name}
-                sku={product.sku}
-                unitPrice={product.selling_price}
-                imageUrl={firstValidImageUrl}
-                categorySlug={cat.slug}
-                productSlug={breadcrumbEnd}
-              />
-            )}
+            {/*
+              見積もりリストに追加。
+              BSS は「商品を見る → 見積もりリスト → 相談 → 正式見積」という商流のため、
+              価格未設定の商品でも追加できる必要がある。
+              価格がある場合は参考価格を保持し、ない場合は null のまま渡す
+              （0 円の商品として扱わない）。
+            */}
+            <AddToCartButton
+              productId={product.id}
+              productName={product.product_name}
+              sku={product.sku}
+              unitPrice={
+                product.selling_price != null && product.selling_price > 0
+                  ? product.selling_price
+                  : null
+              }
+              imageUrl={firstValidImageUrl}
+              categorySlug={cat.slug}
+              productSlug={breadcrumbEnd}
+            />
 
             {/* お問い合わせ・お見積もり（モーダル+スティッキー統合） */}
             <InquirySection
@@ -498,7 +511,10 @@ export default async function ProductDetailPage({
         </div>
       </div>
 
-      {/* ── サロン設置イメージ（Hero直下・image_type === 'usage' の画像がある場合のみ） ── */}
+      {/* ── Why This Product（features / description がある場合のみ） ── */}
+      <WhyThisProduct features={product.features} description={product.description} />
+
+      {/* ── サロン設置イメージ（image_type === 'usage' の画像がある場合のみ） ── */}
       {installationImages.length > 0 && (
         <InstallationGallery
           images={installationImages}

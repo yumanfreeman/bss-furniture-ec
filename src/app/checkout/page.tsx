@@ -10,7 +10,8 @@ import { submitOrder, type CheckoutPayload } from "./actions";
 export const dynamic = "force-dynamic";
 
 function formatYen(n: number | null) {
-  if (n === null) return "価格お問い合わせ";
+  // 価格未設定は「価格が 0 円」ではなく「正式見積が必要」を意味する。
+  if (n === null) return "お見積り";
   return new Intl.NumberFormat("ja-JP", { style: "currency", currency: "JPY" }).format(n);
 }
 
@@ -96,7 +97,14 @@ export default function CheckoutPage() {
     });
   }
 
-  const subtotal = items.reduce((sum, it) => sum + (it.unitPrice ?? 0) * it.quantity, 0);
+  // 参考小計には価格が判明している商品だけを含める。
+  const subtotal = items
+    .filter((it) => it.unitPrice !== null)
+    .reduce((sum, it) => sum + (it.unitPrice as number) * it.quantity, 0);
+  const hasUnpriced = items.some((it) => it.unitPrice === null);
+  // 価格が判明している商品が 1 件もない場合は金額を出さない。
+  // unitPrice === 0（本当に 0 円）は「判明している」として扱うため ￥0 と表示される。
+  const hasPriced = items.some((it) => it.unitPrice !== null);
 
   if (!mounted) return null;
 
@@ -213,19 +221,28 @@ export default function CheckoutPage() {
                     <p className="shrink-0 text-xs text-neutral-300">
                       {it.unitPrice !== null
                         ? formatYen(it.unitPrice * it.quantity)
-                        : "—"}
+                        : "お見積り"}
                     </p>
                   </div>
                 ))}
               </div>
 
               <div className="border-t border-neutral-800 pt-4">
+                {hasUnpriced && (
+                  <p className="mb-2 text-[11px] leading-relaxed text-amber-500/80">
+                    ※ お見積りの商品は参考小計に含まれていません。
+                  </p>
+                )}
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-neutral-400">参考小計（税込）</span>
-                  <span className="text-base font-light text-amber-400">{formatYen(subtotal)}</span>
+                  <span className="text-xs text-neutral-400">参考小計</span>
+                  <span className="text-base font-light text-amber-400">
+                    {formatYen(hasPriced ? subtotal : null)}
+                  </span>
                 </div>
-                <p className="mt-1.5 text-[10px] text-neutral-600">
-                  送料・設置費・施工費は、内容確認後にご案内します。
+                <p className="mt-1.5 text-[10px] leading-relaxed text-neutral-600">
+                  価格未設定の商品・送料・設置費・施工費等は含まれていません。
+                  <br />
+                  正式なお見積りは、内容を確認のうえご案内いたします。
                 </p>
               </div>
 

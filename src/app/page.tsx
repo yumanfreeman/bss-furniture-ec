@@ -6,6 +6,9 @@ import { createClient } from "@/lib/supabase/server";
 import { sortCategories } from "@/lib/category-order";
 import { ProductCard } from "@/components/product-card";
 import { ServiceCardCarousel } from "@/components/service-card-carousel";
+import { HeroBackground } from "@/components/hero-background";
+import { FindYourStyle } from "@/components/find-your-style";
+import { CategoryHighlight } from "@/components/category-highlight";
 import { INSTAGRAM_URL } from "@/lib/social";
 import type { Category, ProductListItem } from "@/lib/types";
 
@@ -136,12 +139,12 @@ const CATEGORY_CARDS: {
     tint: "from-neutral-700/35",
   },
   {
-    key: "interior",
-    en: "Interior",
-    ja: "内装デザイン",
-    desc: "レイアウトから素材選定まで、空間全体をご提案します。",
-    href: "/interior",
-    image: "/images/cards/interior.jpg",
+    key: "renovation",
+    en: "Renovation",
+    ja: "リフォーム・改装",
+    desc: "今の店舗を活かしながら、印象を大きく変える改装をご提案します。",
+    href: "/renovation",
+    image: "/images/cards/renovation.jpg",
     tint: "from-stone-700/40",
   },
   {
@@ -172,6 +175,15 @@ export default async function TopPage() {
     "categories(id, name, slug), " +
     "product_images(id, image_url, image_type, alt_text, sort_order)";
 
+  // Category Highlights に出す主要カテゴリ。商品数が多く slug が URL 安全なものだけ扱う
+  const HIGHLIGHT_CATEGORIES = [
+    { slug: "salon-chair", en: "Salon Chair", ja: "セット椅子" },
+    { slug: "barber-chair", en: "Barber Chair", ja: "バーバーチェア" },
+    { slug: "mirror", en: "Mirror", ja: "ミラー" },
+  ] as const;
+  /** カテゴリごとに見せる代表商品の数 */
+  const HIGHLIGHT_SIZE = 3;
+
   const [{ data: categoriesData }, { data: featuredRaw }] = await Promise.all([
     supabase.from("categories").select("id, name, slug").order("name"),
     supabase
@@ -181,26 +193,35 @@ export default async function TopPage() {
       .eq("visibility", "public")
       .eq("featured", true)
       .order("featured_order", { ascending: true, nullsFirst: false })
-      .order("sku", { ascending: true, nullsFirst: false }),
+      .order("sku", { ascending: true, nullsFirst: false })
+      .limit(8),
   ]);
 
-  // featured=true が 0 件なら最新 8 件にフォールバック
-  let featured: ProductListItem[];
-  if (featuredRaw && featuredRaw.length > 0) {
-    featured = featuredRaw as unknown as ProductListItem[];
-  } else {
-    const { data: fallback } = await supabase
-      .from("products")
-      .select(SELECT_COLS)
-      .not("category_id", "is", null)
-      .eq("visibility", "public")
-      .order("created_at", { ascending: false })
-      .limit(8);
-    featured = (fallback ?? []) as unknown as ProductListItem[];
-  }
+  // featured=true の商品だけを出す。件数が少なくても最新商品では埋めない
+  // （管理画面で選んだ商品だけを代表として見せるため）
+  const featured = (featuredRaw ?? []) as unknown as ProductListItem[];
 
   const rawCats = (categoriesData ?? []) as Category[];
   const categories = sortCategories(rawCats);
+
+  // Category Highlights 用に、カテゴリごとの代表商品を少数だけ取得する。
+  // 全件を取って絞るより軽いので、カテゴリ単位の問い合わせを並列で投げる
+  const highlightResults = await Promise.all(
+    HIGHLIGHT_CATEGORIES.map(async (c) => {
+      const cat = rawCats.find((x) => x.slug === c.slug);
+      if (!cat) return null;
+      const { data } = await supabase
+        .from("products")
+        .select(SELECT_COLS)
+        .eq("category_id", cat.id)
+        .eq("visibility", "public")
+        .order("sku", { ascending: true, nullsFirst: false })
+        .limit(HIGHLIGHT_SIZE);
+      const items = (data ?? []) as unknown as ProductListItem[];
+      return items.length > 0 ? { ...c, items } : null;
+    }),
+  );
+  const highlights = highlightResults.filter((h): h is NonNullable<typeof h> => h !== null);
 
   // サロン設置イメージ（image_type === 'usage'、公開中のBSS商品のみ）を
   // WORKSセクションのプレビューとして最大3件取得
@@ -227,19 +248,9 @@ export default async function TopPage() {
     <div>
       {/* ── ヒーローバナー ── */}
       <section className="relative min-h-[85vh] overflow-hidden border-b border-neutral-800">
-        {/* 背景画像 + グラデーションオーバーレイ（左濃・右薄／視認性を保ちつつ少し弱めた） */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            inset: 0,
-            backgroundImage:
-              "linear-gradient(to right, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.52) 50%, rgba(0,0,0,0.16) 100%), url('/images/hero.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        />
+        {/* 背景画像 + グラデーションオーバーレイ（左濃・右薄／視認性を保ちつつ少し弱めた）
+            表示のたびに3枚からランダムで1枚。オーバーレイと cover/center は共通 */}
+        <HeroBackground />
 
         {/* コンテンツ */}
         <div className="relative mx-auto flex min-h-[85vh] max-w-7xl items-center px-6 pt-28 pb-24">
@@ -265,10 +276,10 @@ export default async function TopPage() {
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-4">
               <Link
-                href="/products"
+                href="/about"
                 className="inline-block bg-amber-500 px-10 py-4 text-xs font-medium tracking-[0.3em] text-neutral-950 uppercase transition-colors duration-300 hover:bg-amber-500/90"
               >
-                商品を見る
+                BSSについて
               </Link>
               <Link
                 href="/contact"
@@ -324,34 +335,72 @@ export default async function TopPage() {
         </div>
       </section>
 
-      {/* ── 注目商品 ── */}
+      {/* ── ① Featured Collection（管理画面で featured にした商品のみ・最大8件） ── */}
       {featured.length > 0 && (
-        <section className="mx-auto max-w-7xl px-6 py-16">
-          <div className="mb-8 flex items-end justify-between">
-            <div>
-              <p className="text-[9px] font-medium tracking-[0.5em] text-amber-500 uppercase">
-                Featured
+        <section className="border-t border-neutral-800 py-24">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="mb-14">
+              <p className="mb-3 text-[10px] font-medium tracking-[0.6em] text-amber-500 uppercase">
+                Featured Collection
               </p>
-              <h2 className="mt-1 text-lg font-light tracking-wider text-neutral-200">
-                注目商品
-              </h2>
+              <h2 className="text-xl font-light tracking-wider text-neutral-200">注目商品</h2>
             </div>
-            <Link
-              href="/products"
-              className="inline-flex items-center gap-3 border border-neutral-700 px-6 py-2.5 text-[11px] font-light tracking-[0.3em] text-neutral-400 uppercase transition-all duration-300 hover:border-amber-500/60 hover:text-amber-400"
-            >
-              すべて見る
-              <span className="font-mono tracking-normal">→</span>
-            </Link>
-          </div>
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {featured.map((p) => (
-              <ProductCard key={p.id} p={p} />
-            ))}
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {featured.map((p) => (
+                <ProductCard key={p.id} p={p} />
+              ))}
+            </div>
           </div>
         </section>
       )}
+
+      {/* ── ② Find Your Style（既存ページへの導線のみ） ── */}
+      <FindYourStyle />
+
+      {/* ── ③ Category Highlights（カテゴリごとに代表商品だけ） ── */}
+      {highlights.length > 0 && (
+        <section className="border-t border-neutral-800 py-24">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="mb-14">
+              <p className="mb-3 text-[10px] font-medium tracking-[0.6em] text-amber-500 uppercase">
+                Category Highlights
+              </p>
+              <h2 className="text-xl font-light tracking-wider text-neutral-200">
+                カテゴリから探す
+              </h2>
+            </div>
+
+            <div className="flex flex-col gap-16">
+              {highlights.map((h) => (
+                <CategoryHighlight
+                  key={h.slug}
+                  en={h.en}
+                  ja={h.ja}
+                  slug={h.slug}
+                  items={h.items}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── ④ All Products ── */}
+      <section className="border-t border-neutral-800 px-6 py-24 text-center">
+        <p className="mb-4 text-[10px] font-medium tracking-[0.6em] text-amber-500 uppercase">
+          All Products
+        </p>
+        <h2 className="mb-12 text-2xl font-light tracking-wider text-neutral-200 sm:text-3xl">
+          すべての商品から探す
+        </h2>
+        <Link
+          href="/products"
+          className="inline-block border border-neutral-700 px-12 py-4 text-xs font-light tracking-[0.3em] text-neutral-300 uppercase transition-colors hover:border-amber-500/60 hover:text-amber-400"
+        >
+          すべての商品を見る
+        </Link>
+      </section>
 
       {/* ── WORKS ── */}
       <section className="border-t border-neutral-800 bg-neutral-950 py-24">

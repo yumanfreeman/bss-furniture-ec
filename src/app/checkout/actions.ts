@@ -76,7 +76,10 @@ export async function submitOrder(
     product_name: it.productName.trim(),
     sku: it.sku?.trim() || null,
     quantity: it.quantity,
-    unit_price: it.unitPrice ?? 0,
+    // 価格未設定は NULL のまま保存する。
+    // ec_order_items.unit_price では NULL =「価格未確定・正式見積が必要」、
+    // 0 =「価格が 0 円」を意味する。0 へフォールバックしないこと。
+    unit_price: it.unitPrice,
     sort_order: i,
   }));
 

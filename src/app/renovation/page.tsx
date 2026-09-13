@@ -20,6 +20,40 @@ export const metadata: Metadata = {
   },
 };
 
+/** 対応できる工事の種類 */
+const RENOVATION_WORKS: { ja: string; desc: string }[] = [
+  { ja: "受付・レセプション改修", desc: "第一印象を決める受付まわりを作り替えます。" },
+  { ja: "セット面の入れ替え", desc: "ミラー・什器を変え、席数や配置も見直します。" },
+  { ja: "シャンプーブース改修", desc: "既存の給排水を活かして工期を抑えます。" },
+  { ja: "照明計画・交換", desc: "間接照明で空間の見え方を大きく変えます。" },
+  { ja: "壁・床の張替え", desc: "素材を変えるだけでも印象は一新されます。" },
+  { ja: "美容家具の入替え", desc: "内装に合わせて椅子・ミラー・什器を選定します。" },
+];
+
+/** 改装で BSS が担える範囲 */
+const WHAT_WE_DO: { en: string; ja: string; desc: string }[] = [
+  {
+    en: "Current Store Survey",
+    ja: "現地調査・現状確認",
+    desc: "既存の設備・配管・電気容量を確認し、どこまで活かせるかを見極めます。",
+  },
+  {
+    en: "Layout & Design",
+    ja: "レイアウト・内装デザイン",
+    desc: "動線と席数を見直し、限られた広さで最大限に活きる配置をご提案します。",
+  },
+  {
+    en: "Furniture Selection",
+    ja: "美容家具の選定",
+    desc: "海外直輸入の家具から、内装に合うものを素材と色まで揃えて選びます。",
+  },
+  {
+    en: "Construction Management",
+    ja: "施工管理",
+    desc: "工程を管理し、営業への影響を抑えたスケジュールで進めます。",
+  },
+];
+
 export default function RenovationListPage() {
   const items = getPublishedRenovations();
 
@@ -40,6 +74,32 @@ export default function RenovationListPage() {
           Before / After で改装の変化をご覧いただけます。
         </p>
       </section>
+
+      {/* ── Renovation Concept ── */}
+      <Section en="Renovation Concept" ja="改装の考え方">
+        <div className="grid grid-cols-1 gap-16 lg:grid-cols-5">
+          <div className="lg:col-span-2">
+            <h3 className="text-xl leading-relaxed font-light tracking-wider text-neutral-100 sm:text-2xl">
+              建て替えずに、
+              <br className="hidden sm:block" />
+              印象だけを変える。
+            </h3>
+            <div className="mt-7 h-px w-12 bg-amber-500/40" />
+          </div>
+
+          <div className="flex flex-col gap-5 lg:col-span-3">
+            <p className="text-sm leading-[2.1] text-neutral-400">
+              内装をすべて作り直さなくても、サロンの印象は大きく変わります。
+              セット面のミラーや照明、床材、家具を入れ替えるだけで、
+              同じ広さのまま上質な空間に生まれ変わります。
+            </p>
+            <p className="text-sm leading-[2.1] text-neutral-400">
+              BSSは既存の設備や配管を活かして、工期と費用を抑えた改装をご提案します。
+              営業を止めずに進められるかどうかも、物件を拝見したうえでご相談いただけます。
+            </p>
+          </div>
+        </div>
+      </Section>
 
       {/* ── 一覧 ── */}
       <section className="mx-auto max-w-7xl px-6 py-24">
@@ -117,6 +177,41 @@ export default function RenovationListPage() {
         )}
       </section>
 
+      {/* ── 工事内容 ── */}
+      <Section en="Renovation Works" ja="工事内容" bordered>
+        <ul className="grid grid-cols-1 gap-px bg-neutral-800 sm:grid-cols-2 lg:grid-cols-3">
+          {RENOVATION_WORKS.map((w, i) => (
+            <li key={w.ja} className="flex flex-col gap-4 bg-neutral-950 px-7 py-10">
+              <span className="font-mono text-[11px] tracking-[0.25em] text-neutral-700">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <p className="text-sm font-light tracking-wider text-neutral-100">{w.ja}</p>
+              <div className="h-px w-8 bg-amber-600/50" />
+              <p className="text-[12px] leading-[1.95] text-neutral-500">{w.desc}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* ── BSSができること ── */}
+      <Section en="What We Do" ja="BSSができること" bordered>
+        <div className="grid grid-cols-1 gap-px bg-neutral-800 sm:grid-cols-2">
+          {WHAT_WE_DO.map((s) => (
+            <article
+              key={s.en}
+              className="group flex flex-col gap-4 bg-neutral-950 px-8 py-11 transition-colors duration-500 hover:bg-neutral-900/60 sm:px-10 sm:py-14"
+            >
+              <h3 className="text-lg font-light tracking-[0.15em] text-neutral-100 transition-colors duration-500 group-hover:text-amber-300">
+                {s.en}
+              </h3>
+              <p className="text-[11px] tracking-[0.25em] text-amber-500/80">{s.ja}</p>
+              <div className="h-px w-8 bg-amber-600/50 transition-[width,background-color] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:w-16 group-hover:bg-amber-400" />
+              <p className="text-[13px] leading-[2] text-neutral-500">{s.desc}</p>
+            </article>
+          ))}
+        </div>
+      </Section>
+
       {/* ── CTA ── */}
       <section className="border-t border-neutral-800 px-6 py-24 text-center">
         <p className="mb-4 text-[10px] font-medium tracking-[0.6em] text-amber-500 uppercase">
@@ -141,5 +236,32 @@ export default function RenovationListPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+/** 英語見出し + 日本語補足の共通セクション（/interior と同じ体裁） */
+function Section({
+  en,
+  ja,
+  children,
+  bordered,
+}: {
+  en: string;
+  ja: string;
+  children: React.ReactNode;
+  bordered?: boolean;
+}) {
+  return (
+    <section className={bordered ? "border-t border-neutral-800 py-24" : "py-24"}>
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="mb-14">
+          <p className="mb-3 text-[10px] font-medium tracking-[0.6em] text-amber-500 uppercase">
+            {en}
+          </p>
+          <h2 className="text-xl font-light tracking-wider text-neutral-200">{ja}</h2>
+        </div>
+        {children}
+      </div>
+    </section>
   );
 }
