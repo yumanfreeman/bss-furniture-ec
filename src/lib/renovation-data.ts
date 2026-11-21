@@ -4,9 +4,17 @@
  * 既存サロンの改装事例を Before / After 中心に見せる。
  * 新築・新規開業の施工事例（src/lib/works-data.ts）とは別管理にしている。
  *
- * 事例を追加するときは RENOVATIONS 配列に 1 件足すだけでよい。
- * /renovation の一覧と /renovation/[slug] の詳細ページは自動で増える。
+ * データは Supabase の case_studies（case_type = 'renovation'）にあり、
+ * BSS 管理画面の「施工・リフォーム事例」から追加・編集する。
+ * 公開にした事例は /renovation の一覧と /renovation/[slug] の詳細ページに自動で出る。
  */
+import {
+  caseImageSrc,
+  fetchPublishedCaseStudies,
+  sortedImages,
+  type CaseStudyImageRow,
+  type CaseStudyRow,
+} from "@/lib/case-studies-db";
 
 export type RenovationImage = {
   src: string;
@@ -55,54 +63,49 @@ export type RenovationCase = {
   sortOrder?: number;
 };
 
-// ── リフォーム事例データ ──────────────────────────────────
-export const RENOVATIONS: RenovationCase[] = [
-  {
-    slug: "sample-salon-renovation",
-    storeName: "SAMPLE SALON",
-    prefecture: "大阪府",
+// ── リフォーム事例データ（Supabase から取得） ───────────────
+// 事例の追加・編集・写真の差し替えは BSS 管理画面の「施工・リフォーム事例」で行う。
 
-    areaTsubo: 30,
-    period: "約10日",
-    scope: "受付・セット面・照明・床",
-    openedDuringWork: true,
+/** Before / After の両方がそろっている事例だけをサイトに出す */
+function toRenovationCase(row: CaseStudyRow): RenovationCase | null {
+  const images = sortedImages(row);
+  const toImage = (i: CaseStudyImageRow): RenovationImage => ({
+    src: caseImageSrc(i.storage_path),
+    alt: i.caption ?? row.title,
+  });
+  const before = images.find((i) => i.image_role === "before");
+  const after = images.find((i) => i.image_role === "after");
+  if (!before || !after) return null;
 
-    // Before / After は同じアングルで撮影した2枚を使う
-    before: {
-      src: "/images/renovation/sample-salon-renovation/before.jpg",
-      alt: "改装前のセット面",
-    },
-    after: {
-      src: "/images/renovation/sample-salon-renovation/after.jpg",
-      alt: "改装後のセット面",
-    },
-
-    // 改装後の写真は現状1枚のみ。追加でき次第 after-02 以降を足す
-    photos: [
-      { src: "/images/renovation/sample-salon-renovation/after-01.jpg", alt: "改装後のセット面" },
-    ],
-
-    renovationItems: ["受付改修", "セット面変更", "照明交換", "壁・床張替え", "家具入替え"],
-
-    improvements: ["動線改善", "席数の最適化", "高級感の向上"],
-
+  return {
+    slug: row.slug ?? "",
+    storeName: row.title,
+    prefecture: row.area ?? "",
+    areaTsubo: row.area_tsubo == null ? undefined : Number(row.area_tsubo),
+    period: row.construction_period ?? undefined,
+    scope: row.scope ?? undefined,
+    openedDuringWork: row.opened_during_work ?? undefined,
+    before: toImage(before),
+    after: toImage(after),
+    photos: images.filter((i) => i.image_role === "gallery").map(toImage),
+    renovationItems: row.renovation_items ?? [],
+    improvements: row.improvements ?? [],
     published: true,
-    sortOrder: 1,
-  },
-];
+    sortOrder: row.sort_order,
+  };
+}
 
 // ── 取得ヘルパー ──────────────────────────────────────────
 
 /** 公開中の事例を並び順で返す */
-export function getPublishedRenovations(): RenovationCase[] {
-  return RENOVATIONS.filter((r) => r.published).sort(
-    (a, b) => (a.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.sortOrder ?? Number.MAX_SAFE_INTEGER),
-  );
+export async function getPublishedRenovations(): Promise<RenovationCase[]> {
+  const rows = await fetchPublishedCaseStudies("renovation");
+  return rows.map(toRenovationCase).filter((r): r is RenovationCase => r !== null);
 }
 
 /** slug から事例を1件返す。非公開・存在しない場合は undefined */
-export function getRenovationBySlug(slug: string): RenovationCase | undefined {
-  return RENOVATIONS.find((r) => r.slug === slug && r.published);
+export async function getRenovationBySlug(slug: string): Promise<RenovationCase | undefined> {
+  return (await getPublishedRenovations()).find((r) => r.slug === slug);
 }
 
 /** 表示する施工写真。データに4枚以上あっても3枚までに切り詰める */

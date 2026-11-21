@@ -54,8 +54,11 @@ const WHAT_WE_DO: { en: string; ja: string; desc: string }[] = [
   },
 ];
 
-export default function RenovationListPage() {
-  const items = getPublishedRenovations();
+// 管理画面での追加・編集をすぐ反映するため、リクエストごとに取得する
+export const dynamic = "force-dynamic";
+
+export default async function RenovationListPage() {
+  const items = await getPublishedRenovations();
 
   return (
     <div className="bg-neutral-950">

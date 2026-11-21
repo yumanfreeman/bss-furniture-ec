@@ -5,7 +5,6 @@ import type { Metadata } from "next";
 
 import {
   getGalleryImages,
-  getPublishedWorks,
   getWorkBySlug,
   groupEquipment,
   type WorkCase,
@@ -14,14 +13,12 @@ import { WorksGallery } from "./works-gallery";
 
 type Params = { params: Promise<{ slug: string }> };
 
-/** 静的データのため、公開中の事例をビルド時に列挙する */
-export function generateStaticParams() {
-  return getPublishedWorks().map((w) => ({ slug: w.slug }));
-}
+// 管理画面での追加・編集をすぐ反映するため、リクエストごとに取得する
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const work = getWorkBySlug(slug);
+  const work = await getWorkBySlug(slug);
   if (!work) return { title: "施工事例 | BSS Beauty Salon Suppliers" };
 
   const title = `${work.storeName}（${work.location}）| 施工事例 | BSS`;
@@ -37,7 +34,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function WorkDetailPage({ params }: Params) {
   const { slug } = await params;
-  const work = getWorkBySlug(slug);
+  const work = await getWorkBySlug(slug);
   if (!work) notFound();
 
   const gallery = getGalleryImages(work);

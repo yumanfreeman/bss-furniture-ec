@@ -5,7 +5,6 @@ import type { Metadata } from "next";
 
 import {
   getImprovements,
-  getPublishedRenovations,
   getRenovationBySlug,
   getRenovationPhotos,
   type RenovationCase,
@@ -15,14 +14,12 @@ import { WorksGallery } from "@/app/works/[slug]/works-gallery";
 
 type Params = { params: Promise<{ slug: string }> };
 
-/** 静的データのため、公開中の事例をビルド時に列挙する */
-export function generateStaticParams() {
-  return getPublishedRenovations().map((r) => ({ slug: r.slug }));
-}
+// 管理画面での追加・編集をすぐ反映するため、リクエストごとに取得する
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const item = getRenovationBySlug(slug);
+  const item = await getRenovationBySlug(slug);
   if (!item) return { title: "リフォーム事例 | BSS Beauty Salon Suppliers" };
 
   const title = `${item.storeName}（${item.prefecture}）| リフォーム事例 | BSS`;
@@ -38,7 +35,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function RenovationDetailPage({ params }: Params) {
   const { slug } = await params;
-  const item = getRenovationBySlug(slug);
+  const item = await getRenovationBySlug(slug);
   if (!item) notFound();
 
   const photos = getRenovationPhotos(item);

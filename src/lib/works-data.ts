@@ -1,12 +1,17 @@
 /**
  * 施工事例データ（1店舗 = 1ページ）
  *
- * 今回は静的データで運用する。将来 Supabase へ移す際は、この型をそのまま
- * テーブル定義に対応させられるよう、表示都合の値を型に持ち込まない構造にしている。
- *
- * 事例を追加するときは WORKS 配列に 1 件足すだけでよい。
- * /works の一覧と /works/[slug] の詳細ページは自動で増える。
+ * データは Supabase の case_studies（case_type = 'construction'）にあり、
+ * BSS 管理画面の「施工・リフォーム事例」から追加・編集する。
+ * 公開にした事例は /works の一覧と /works/[slug] の詳細ページに自動で出る。
  */
+import {
+  caseImageSrc,
+  fetchPublishedCaseStudies,
+  sortedImages,
+  type CaseStudyImageRow,
+  type CaseStudyRow,
+} from "@/lib/case-studies-db";
 
 // ── 使用美容機器のカテゴリ ────────────────────────────────
 // 将来 categories テーブルの slug と対応させる想定。
@@ -104,238 +109,62 @@ export type WorkCase = {
   sortOrder?: number;
 };
 
-// ── 施工事例データ ────────────────────────────────────────
-// ここに 1 件追加すると、一覧カードと詳細ページが自動で増える。
-export const WORKS: WorkCase[] = [
-  {
-    slug: "osaka-sample-salon",
-    storeName: "SAMPLE SALON OSAKA",
-    location: "大阪・心斎橋",
-    genre: "美容室",
+// ── 施工事例データ（Supabase から取得） ─────────────────────
+// 事例の追加・編集・写真の差し替えは BSS 管理画面の「施工・リフォーム事例」で行う。
 
+function toWorkCase(row: CaseStudyRow): WorkCase {
+  const images = sortedImages(row);
+  const cover = images.find((i) => i.image_role === "cover") ?? images[0];
+  const gallery = images.filter((i) => i !== cover && i.image_role !== "cover");
+  const toImage = (i: CaseStudyImageRow): WorkImage => ({
+    src: caseImageSrc(i.storage_path),
+    alt: i.caption ?? row.title,
+  });
+
+  return {
+    slug: row.slug ?? "",
+    storeName: row.title,
+    location: row.area ?? "",
+    genre: row.genre ?? "",
     info: {
-      areaTsubo: 17,
-      seats: 6,
-      shampooUnits: 2,
-      openedAt: "2026年3月",
-      constructionPeriod: "約40日",
+      areaTsubo: row.area_tsubo == null ? undefined : Number(row.area_tsubo),
+      seats: row.seats ?? undefined,
+      shampooUnits: row.shampoo_units ?? undefined,
+      openedAt: row.opened_at ?? undefined,
+      constructionPeriod: row.construction_period ?? undefined,
     },
-
-    hero: {
-      src: "/images/hero.jpg",
-      alt: "SAMPLE SALON OSAKA の店内",
-    },
-
-    gallery: [
-      { src: "/images/cards/products.jpg", alt: "アーチミラーとセット面" },
-      { src: "/images/cards/works.jpg", alt: "セット面とグリーン" },
-      { src: "/images/cards/interior.jpg", alt: "什器とレセプションカウンター" },
-    ],
-
-    projectDetails: ["レイアウト設計", "内装デザイン", "家具選定", "施工管理"],
-
-    equipment: [
-      { code: "MR-001", name: "Luxury Mirror Station", category: "mirror" },
-      { code: "MR-004", name: "Oak Mirror Station", category: "mirror" },
-      { code: "AC-001", name: "Luxury Styling Chair", category: "chair" },
-      { code: "FR-88019-D1", name: "Premium Chair", category: "chair" },
-      { code: "SU-003", name: "Luxury Shampoo Unit", category: "shampoo" },
-      { code: "RC-002", name: "Stone Reception Counter", category: "reception" },
-      { code: "SF-005", name: "Waiting Sofa", category: "sofa" },
-    ],
-
-    ownerComment: {
-      body: "図面の段階から什器の質感まで一緒に考えていただけたのが心強かったです。オープン後、お客様から「落ち着く」と言っていただけることが増えました。",
-      name: "オーナー 様",
-    },
-
+    hero: cover ? toImage(cover) : { src: "/images/hero.jpg", alt: row.title },
+    gallery: gallery.map(toImage),
+    projectDetails: row.project_details ?? [],
+    equipment: (row.equipment ?? [])
+      .filter((e) => (e.name ?? "").trim() || (e.code ?? "").trim())
+      .map((e) => ({
+        code: e.code ?? "",
+        name: e.name ?? "",
+        category: (EQUIPMENT_CATEGORIES as readonly string[]).includes(e.category ?? "")
+          ? (e.category as EquipmentCategory)
+          : "chair",
+      })),
+    equipmentNote: row.equipment_note ?? undefined,
+    ownerComment: row.owner_comment
+      ? { body: row.owner_comment, name: row.owner_name ?? undefined }
+      : undefined,
     published: true,
-    sortOrder: 1,
-  },
-  {
-    // slug は登録時の仮名に由来する。URL 維持のため変更しない。
-    slug: "osaka-shinsaibashi-salon",
-    storeName: "FABLE HAIR",
-    location: "大阪・心斎橋",
-    genre: "美容室",
-
-    info: {
-      areaTsubo: 17,
-      seats: 6,
-      shampooUnits: 2,
-      constructionPeriod: "約40日",
-    },
-
-    hero: {
-      src: "/images/works/osaka-shinsaibashi-salon/main.jpg",
-      alt: "FABLE HAIR のシャンプーブース",
-    },
-
-    gallery: [
-      {
-        src: "/images/works/osaka-shinsaibashi-salon/main.jpg",
-        alt: "シャンプーブース",
-      },
-      {
-        src: "/images/works/osaka-shinsaibashi-salon/gallery-01.jpg",
-        alt: "セット面・店内全景",
-      },
-      {
-        src: "/images/works/osaka-shinsaibashi-salon/gallery-02.jpg",
-        alt: "セット面・ミラー・収納エリア",
-      },
-    ],
-
-    projectDetails: [
-      "レイアウト設計",
-      "内装デザイン",
-      "美容家具選定",
-      "設備レイアウト",
-      "施工管理",
-    ],
-
-    // 正式な商品コードが未確認のため、推測では登録しない。
-    equipment: [],
-
-    // 正式なオーナーコメントが未取得のため未掲載とする。
-
-    published: true,
-    sortOrder: 2,
-  },
-  {
-    slug: "melry-anex",
-    storeName: "Merly ANNEX",
-    location: "大阪・心斎橋",
-    genre: "美容室",
-
-    info: {
-      areaTsubo: 45,
-      seats: 14,
-      shampooUnits: 5,
-      constructionPeriod: "約50日",
-    },
-
-    hero: {
-      src: "/images/works/melry-anex/hero.jpg",
-      alt: "Merly ANNEX のセット面",
-    },
-
-    gallery: [
-      { src: "/images/works/melry-anex/gallery-01.jpg", alt: "レセプションカウンター" },
-      { src: "/images/works/melry-anex/gallery-02.jpg", alt: "窓側のセット面" },
-      { src: "/images/works/melry-anex/gallery-03.jpg", alt: "シャンプーブース" },
-    ],
-
-    projectDetails: [
-      "レイアウト設計",
-      "内装デザイン",
-      "家具レイアウト",
-      "美容設備導入",
-      "施工管理",
-    ],
-
-    // 商品コードが未登録のため、推測では登録しない。
-    equipment: [],
-    equipmentNote: "確認中",
-
-    // 正式なオーナーコメントが未取得のため未掲載とする。
-
-    published: true,
-    sortOrder: 3,
-  },
-  {
-    slug: "lia-hair-salon",
-    storeName: "Lia hair salon",
-    location: "大阪・天神橋6丁目",
-    genre: "美容室",
-
-    info: {
-      areaTsubo: 15,
-      seats: 3,
-      shampooUnits: 2,
-      constructionPeriod: "約45日",
-    },
-
-    hero: {
-      src: "/images/works/lia-hair-salon/hero.jpg",
-      alt: "Lia hair salon のセット面",
-    },
-
-    gallery: [
-      { src: "/images/works/lia-hair-salon/gallery-01.jpg", alt: "シャンプーブース" },
-      { src: "/images/works/lia-hair-salon/gallery-02.jpg", alt: "受付へ続く廊下" },
-      { src: "/images/works/lia-hair-salon/gallery-03.jpg", alt: "パウダールーム" },
-    ],
-
-    projectDetails: [
-      "レイアウト設計",
-      "内装デザイン",
-      "家具レイアウト",
-      "美容設備導入",
-      "施工管理",
-    ],
-
-    // 商品コードが未登録のため、推測では登録しない。
-    equipment: [],
-    equipmentNote: "確認中",
-
-    published: true,
-    sortOrder: 4,
-  },
-  {
-    slug: "pada-tenroku",
-    storeName: "PADA 天六店",
-    location: "大阪・天神橋6丁目",
-    genre: "美容室",
-
-    info: {
-      areaTsubo: 15,
-      seats: 4,
-      shampooUnits: 2,
-      constructionPeriod: "約40日",
-    },
-
-    hero: {
-      src: "/images/works/pada-tenroku/hero.jpg",
-      alt: "PADA 天六店 のセット面",
-    },
-
-    gallery: [
-      { src: "/images/works/pada-tenroku/gallery-01.jpg", alt: "シャンプーエリア" },
-      { src: "/images/works/pada-tenroku/gallery-02.jpg", alt: "受付・レセプション" },
-    ],
-
-    projectDetails: [
-      "レイアウト設計",
-      "内装デザイン",
-      "家具レイアウト",
-      "美容設備導入",
-      "施工管理",
-    ],
-
-    // 商品コードが未登録のため、推測では登録しない。
-    equipment: [],
-    equipmentNote: "確認中",
-
-    // 正式なオーナーコメントが未取得のため未掲載とする。
-
-    published: true,
-    sortOrder: 5,
-  },
-];
+    sortOrder: row.sort_order,
+  };
+}
 
 // ── 取得ヘルパー ──────────────────────────────────────────
 
 /** 公開中の事例を並び順で返す */
-export function getPublishedWorks(): WorkCase[] {
-  return WORKS.filter((w) => w.published).sort(
-    (a, b) => (a.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.sortOrder ?? Number.MAX_SAFE_INTEGER),
-  );
+export async function getPublishedWorks(): Promise<WorkCase[]> {
+  const rows = await fetchPublishedCaseStudies("construction");
+  return rows.map(toWorkCase);
 }
 
 /** slug から事例を1件返す。非公開・存在しない場合は undefined */
-export function getWorkBySlug(slug: string): WorkCase | undefined {
-  return WORKS.find((w) => w.slug === slug && w.published);
+export async function getWorkBySlug(slug: string): Promise<WorkCase | undefined> {
+  return (await getPublishedWorks()).find((w) => w.slug === slug);
 }
 
 /** 表示する施工写真。データに4枚以上あっても3枚までに切り詰める */

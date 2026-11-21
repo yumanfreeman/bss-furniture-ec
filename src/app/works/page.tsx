@@ -49,8 +49,8 @@ type WorkItem = {
 };
 
 export default async function WorksPage() {
-  // 施工事例（1店舗 = 1ページ）。static データのため DB へは問い合わせない
-  const caseStudies = getPublishedWorks();
+  // 施工事例（1店舗 = 1ページ）。管理画面で登録した case_studies から取得
+  const caseStudies = await getPublishedWorks();
 
   const supabase = createClient();
 
