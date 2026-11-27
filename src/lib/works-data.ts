@@ -5,6 +5,8 @@
  * BSS 管理画面の「施工・リフォーム事例」から追加・編集する。
  * 公開にした事例は /works の一覧と /works/[slug] の詳細ページに自動で出る。
  */
+import { createClient } from "@/lib/supabase/server";
+import { slugifyForUrl } from "@/lib/slugify";
 import {
   caseImageSrc,
   fetchPublishedCaseStudies,
@@ -46,6 +48,8 @@ export type Equipment = {
    */
   categorySlug?: string;
   productSlug?: string;
+  /** BSS の商品と一致したときの商品写真 */
+  imageUrl?: string;
 };
 
 export type WorkImage = {
@@ -156,6 +160,59 @@ function toWorkCase(row: CaseStudyRow): WorkCase {
 
 // ── 取得ヘルパー ──────────────────────────────────────────
 
+type ProductMatchRow = {
+  sku: string | null;
+  product_code: string | null;
+  product_name: string;
+  categories: { slug: string } | { slug: string }[] | null;
+  product_images: { image_url: string | null; image_type: string; sort_order: number }[] | null;
+};
+
+/**
+ * 使用美容機器に BSS 商品の写真とリンク先を付ける。
+ * 管理画面で入力した商品コード（または商品名）が、公開中の商品の SKU・品番・商品名と一致したものだけ。
+ */
+async function attachEquipmentProducts(works: WorkCase[]): Promise<WorkCase[]> {
+  const keys = Array.from(
+    new Set(works.flatMap((w) => w.equipment.flatMap((e) => [e.code, e.name])).map((v) => v.trim()).filter(Boolean)),
+  );
+  if (keys.length === 0) return works;
+
+  const supabase = createClient();
+  const select = "sku, product_code, product_name, categories(slug), product_images(image_url, image_type, sort_order)";
+  const results = await Promise.all(
+    (["sku", "product_code", "product_name"] as const).map((col) =>
+      supabase.from("products").select(select).eq("visibility", "public").in(col, keys),
+    ),
+  );
+  const products = results.flatMap((r) => (r.data ?? []) as unknown as ProductMatchRow[]);
+  if (products.length === 0) return works;
+
+  const byKey = new Map<string, ProductMatchRow>();
+  for (const p of products) {
+    for (const v of [p.sku, p.product_code, p.product_name]) {
+      if (v) byKey.set(v.trim().toLowerCase(), p);
+    }
+  }
+
+  return works.map((w) => ({
+    ...w,
+    equipment: w.equipment.map((e) => {
+      const p = byKey.get(e.code.trim().toLowerCase()) ?? byKey.get(e.name.trim().toLowerCase());
+      if (!p) return e;
+      const imgs = (p.product_images ?? []).slice().sort((a, b) => a.sort_order - b.sort_order);
+      const main = imgs.find((i) => i.image_type === "main") ?? imgs[0];
+      const cat = Array.isArray(p.categories) ? p.categories[0] : p.categories;
+      return {
+        ...e,
+        imageUrl: main?.image_url ?? undefined,
+        categorySlug: cat?.slug,
+        productSlug: p.sku ? slugifyForUrl(p.sku) : undefined,
+      };
+    }),
+  }));
+}
+
 /** 公開中の事例を並び順で返す */
 export async function getPublishedWorks(): Promise<WorkCase[]> {
   const rows = await fetchPublishedCaseStudies("construction");
@@ -164,7 +221,10 @@ export async function getPublishedWorks(): Promise<WorkCase[]> {
 
 /** slug から事例を1件返す。非公開・存在しない場合は undefined */
 export async function getWorkBySlug(slug: string): Promise<WorkCase | undefined> {
-  return (await getPublishedWorks()).find((w) => w.slug === slug);
+  const work = (await getPublishedWorks()).find((w) => w.slug === slug);
+  if (!work) return undefined;
+  const [withProducts] = await attachEquipmentProducts([work]);
+  return withProducts;
 }
 
 /** 表示する施工写真。データに6枚以上あっても5枚までに切り詰める */

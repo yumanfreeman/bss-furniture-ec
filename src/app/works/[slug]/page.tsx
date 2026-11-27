@@ -7,6 +7,7 @@ import {
   getGalleryImages,
   getWorkBySlug,
   groupEquipment,
+  type Equipment,
   type WorkCase,
 } from "@/lib/works-data";
 import { WorksGallery } from "./works-gallery";
@@ -85,14 +86,9 @@ export default async function WorkDetailPage({ params }: Params) {
                 </div>
 
                 <ul className="grid grid-cols-1 gap-px bg-neutral-800 sm:grid-cols-2 lg:grid-cols-3">
-                  {group.items.map((item) => (
-                    <li key={item.code} className="flex flex-col gap-1.5 bg-neutral-950 px-6 py-5">
-                      <span className="font-mono text-[11px] tracking-[0.2em] text-amber-500/80">
-                        {item.code}
-                      </span>
-                      <span className="text-sm font-light tracking-wider text-neutral-200">
-                        {item.name}
-                      </span>
+                  {group.items.map((item, n) => (
+                    <li key={item.code + n} className="bg-neutral-950">
+                      <EquipmentCard item={item} />
                     </li>
                   ))}
                 </ul>
@@ -153,6 +149,48 @@ export default async function WorkDetailPage({ params }: Params) {
 }
 
 // ── パーツ ────────────────────────────────────────────────
+
+function EquipmentCard({ item }: { item: Equipment }) {
+  const href =
+    item.categorySlug && item.productSlug
+      ? `/products/${item.categorySlug}/${item.productSlug}`
+      : null;
+
+  const body = (
+    <>
+      {item.imageUrl && (
+        <span className="relative block h-20 w-20 shrink-0 overflow-hidden bg-white">
+          <Image
+            src={item.imageUrl}
+            alt={item.name}
+            fill
+            sizes="80px"
+            className="object-contain p-1.5 transition-transform duration-[600ms] ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.08] motion-reduce:group-hover:scale-100"
+          />
+        </span>
+      )}
+      <span className="flex min-w-0 flex-col gap-1.5">
+        <span className="font-mono text-[11px] tracking-[0.2em] text-amber-500/80">{item.code}</span>
+        <span className="text-sm font-light tracking-wider text-neutral-200 transition-colors group-hover:text-amber-300">
+          {item.name}
+        </span>
+        {href && (
+          <span className="text-[10px] tracking-[0.25em] text-neutral-500 transition-colors group-hover:text-amber-400">
+            商品を見る →
+          </span>
+        )}
+      </span>
+    </>
+  );
+
+  return href ? (
+    <Link href={href} className="group flex items-center gap-5 px-6 py-5">
+      {body}
+    </Link>
+  ) : (
+    <div className="group flex items-center gap-5 px-6 py-5">{body}</div>
+  );
+}
 
 function Hero({ work }: { work: WorkCase }) {
   return (
