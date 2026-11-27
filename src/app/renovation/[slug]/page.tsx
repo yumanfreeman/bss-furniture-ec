@@ -49,9 +49,13 @@ export default async function RenovationDetailPage({ params }: Params) {
 
       {/* ── BEFORE / AFTER ── */}
       <Section en="Before / After" ja="改装前後">
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <BeforeAfterFrame label="Before" image={item.before} muted />
-          <BeforeAfterFrame label="After" image={item.after} />
+        <div className="flex flex-col gap-10">
+          {item.pairs.map((pair, n) => (
+            <div key={pair.before.src + pair.after.src + n} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <BeforeAfterFrame label="Before" image={pair.before} muted />
+              <BeforeAfterFrame label="After" image={pair.after} />
+            </div>
+          ))}
         </div>
       </Section>
 
@@ -132,8 +136,8 @@ function Hero({ item }: { item: RenovationCase }) {
   return (
     <section className="relative min-h-[72vh] overflow-hidden border-b border-neutral-800">
       <Image
-        src={item.after.src}
-        alt={item.after.alt}
+        src={(item.cover ?? item.after).src}
+        alt={(item.cover ?? item.after).alt}
         fill
         sizes="100vw"
         unoptimized

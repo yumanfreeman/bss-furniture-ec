@@ -117,8 +117,8 @@ export default async function RenovationListPage() {
                 {/* 完成後の代表写真 */}
                 <span className="relative block aspect-[4/3] w-full overflow-hidden">
                   <Image
-                    src={item.after.src}
-                    alt={item.after.alt}
+                    src={(item.cover ?? item.after).src}
+                    alt={(item.cover ?? item.after).alt}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
                     unoptimized

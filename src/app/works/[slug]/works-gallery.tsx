@@ -8,7 +8,7 @@ import type { WorkImage } from "@/lib/works-data";
 
 /**
  * 施工写真のギャラリー。
- * 最大3枚（メイン1枚 + サブ2枚）。PC は1枚目を大きく、残りを小さく並べる。スマホは縦並び。
+ * 最大5枚。PC は1枚目を大きく、2・3枚目を右に小さく並べ、4・5枚目はその下に横並び。スマホは縦並び。
  * クリックで拡大表示（Lightbox）。
  */
 export function WorksGallery({ images }: { images: WorkImage[] }) {
@@ -41,6 +41,9 @@ export function WorksGallery({ images }: { images: WorkImage[] }) {
   if (images.length === 0) return null;
 
   const [lead, ...rest] = images;
+  // 右側に並べる2枚と、その下の段に並べる残り（4・5枚目）
+  const side = rest.slice(0, 2);
+  const below = rest.slice(2);
 
   const frame =
     "group relative block w-full overflow-hidden border border-neutral-800 bg-neutral-950 " +
@@ -73,8 +76,8 @@ export function WorksGallery({ images }: { images: WorkImage[] }) {
           <ZoomIcon />
         </button>
 
-        {/* 2枚目以降：小さく */}
-        {rest.map((img, i) => (
+        {/* 2・3枚目：小さく */}
+        {side.map((img, i) => (
           <button
             key={img.src + i}
             type="button"
@@ -96,6 +99,35 @@ export function WorksGallery({ images }: { images: WorkImage[] }) {
           </button>
         ))}
       </div>
+
+      {/* 4・5枚目：大きい写真の下に横並び */}
+      {below.length > 0 && (
+        <div className={`mt-4 grid grid-cols-1 gap-4 ${below.length > 1 ? "sm:grid-cols-2" : ""}`}>
+          {below.map((img, i) => (
+            <button
+              key={img.src + (i + 3)}
+              type="button"
+              onClick={() => setOpenIndex(i + 3)}
+              className={frame}
+              aria-label={`${img.alt} を拡大表示`}
+            >
+              <span
+                className={`relative block w-full ${below.length > 1 ? "aspect-[4/3] lg:aspect-[16/10]" : "aspect-[4/3] lg:aspect-[21/9]"}`}
+              >
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 50vw"
+                  unoptimized
+                  className="object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
+                />
+              </span>
+              <ZoomIcon />
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* 拡大表示 */}
       {openIndex !== null && (

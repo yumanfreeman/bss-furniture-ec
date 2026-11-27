@@ -46,8 +46,13 @@ export type RenovationCase = {
    */
   openedDuringWork?: boolean;
 
+  /** 1組目の Before / After（一覧カードなどで使う） */
   before: RenovationImage;
   after: RenovationImage;
+  /** Before / After の全ペア。登録順に Before と After を 1 枚ずつ組にする */
+  pairs: { before: RenovationImage; after: RenovationImage }[];
+  /** 表紙写真（管理画面で「表紙」にした写真）。未設定なら After を使う */
+  cover?: RenovationImage;
 
   /** 施工写真。最大 3 枚。4枚目以降は表示しない */
   photos: RenovationImage[];
@@ -73,9 +78,16 @@ function toRenovationCase(row: CaseStudyRow): RenovationCase | null {
     src: caseImageSrc(i.storage_path),
     alt: i.caption ?? row.title,
   });
-  const before = images.find((i) => i.image_role === "before");
-  const after = images.find((i) => i.image_role === "after");
-  if (!before || !after) return null;
+  // ビフォーとアフターを登録順に 1 枚ずつ組にする（ビフォー1↔アフター1、ビフォー2↔アフター2 …）
+  const befores = images.filter((i) => i.image_role === "before");
+  const afters = images.filter((i) => i.image_role === "after");
+  const pairCount = Math.min(befores.length, afters.length);
+  if (pairCount === 0) return null;
+  const pairs = Array.from({ length: pairCount }, (_, n) => ({
+    before: toImage(befores[n]),
+    after: toImage(afters[n]),
+  }));
+  const cover = images.find((i) => i.image_role === "cover");
 
   return {
     slug: row.slug ?? "",
@@ -85,8 +97,10 @@ function toRenovationCase(row: CaseStudyRow): RenovationCase | null {
     period: row.construction_period ?? undefined,
     scope: row.scope ?? undefined,
     openedDuringWork: row.opened_during_work ?? undefined,
-    before: toImage(before),
-    after: toImage(after),
+    before: pairs[0].before,
+    after: pairs[0].after,
+    pairs,
+    cover: cover ? toImage(cover) : undefined,
     photos: images.filter((i) => i.image_role === "gallery").map(toImage),
     renovationItems: row.renovation_items ?? [],
     improvements: row.improvements ?? [],

@@ -53,8 +53,8 @@ export type WorkImage = {
   alt: string;
 };
 
-/** 施工写真の上限。メイン1枚 + サブ2枚 */
-export const MAX_GALLERY_IMAGES = 3;
+/** 施工写真の上限。メイン1枚 + サブ4枚 */
+export const MAX_GALLERY_IMAGES = 5;
 
 export type WorkCase = {
   /** URL に使う。/works/{slug} */
@@ -83,7 +83,7 @@ export type WorkCase = {
 
   // ── 画像 ──
   hero: WorkImage;
-  /** 最大 3 枚（メイン1枚 + サブ2枚）。4枚目以降は表示しない */
+  /** 最大 5 枚。6枚目以降は表示しない */
   gallery: WorkImage[];
 
   /** 施工内容。説明文は付けず、短い項目名だけ */
@@ -167,7 +167,7 @@ export async function getWorkBySlug(slug: string): Promise<WorkCase | undefined>
   return (await getPublishedWorks()).find((w) => w.slug === slug);
 }
 
-/** 表示する施工写真。データに4枚以上あっても3枚までに切り詰める */
+/** 表示する施工写真。データに6枚以上あっても5枚までに切り詰める */
 export function getGalleryImages(work: WorkCase): WorkImage[] {
   return work.gallery.slice(0, MAX_GALLERY_IMAGES);
 }
